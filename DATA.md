@@ -12,7 +12,7 @@ Nothing here updates by itself. Tax rules need a check every January (April for 
 | US, F-1 students | | [IRS](https://www.irs.gov/individuals/international-taxpayers/foreign-student-liability-for-social-security-and-medicare-taxes) | Official |
 | US states | 2026 | [Tax Foundation](https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/). California's brackets are still 2025 | Other |
 | India, new regime | 2026-27 | [Union Budget memorandum](https://www.indiabudget.gov.in/doc/memo.pdf) for the rates, surcharge and cess | Official |
-| India, rebate and standard deduction | 2026-27 | [Tata Capital](https://www.tatacapital.com/blog/wealth-services/personal-income-tax-slabs/) | Other |
+| India, rebate and standard deduction | 2026-27 | [Government of India press release](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2098406) from the 2025 budget. The 2026 budget memorandum says rates didn't change | Official |
 | UK | 2026-27 | [GOV.UK](https://www.gov.uk/income-tax-rates) | Official |
 | Canada, Ontario | 2026 | [CRA](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html) | Official |
 | Singapore | 2026 | [IRAS](https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates) | Official |
@@ -37,7 +37,9 @@ The links are for income tax. Pension, health and other payroll charges in Europ
 | Costs outside the US | [livingcost.org](https://livingcost.org) and [Numbeo](https://www.numbeo.com), where people send in prices. The split is mine | Other |
 | Rent with a roommate | 60% of living alone. Half of a two-bedroom costs 56% as much in Chicago, 59% in Houston and 62% in Los Angeles, from the same HUD rents. Outside the US it's a guess | My estimate |
 | Days without a job on OPT | [Study in the States](https://studyinthestates.dhs.gov/sevis-help-hub/student-records/fm-student-employment/unemployment-counter): 90, or 150 in total with the STEM extension | Official |
+| 3 years of OPT with a STEM degree | [Study in the States](https://studyinthestates.dhs.gov/stem-opt-hub/additional-resources/stem-opt-extension-overview): also needs an E-Verify employer and a training plan | Official |
 | 1% tax on money sent abroad | [IRS](https://www.irs.gov/newsroom/treasury-irs-issue-proposed-regulations-on-the-new-remittance-transfer-tax-established-under-the-one-big-beautiful-bill) | Official |
+| How the lottery level is set | [USCIS](https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations/h-1b-electronic-registration-frequently-asked-questions): the pay, the type of job and the area. On the site you pick it yourself | Official |
 | H-1B lottery chances | [90 FR 60864](https://www.govinfo.gov/content/pkg/FR-2025-12-29/html/2025-23853.htm). What the government expected, not what happened | Official forecast |
 | How much currencies move in a year | 5% to 9%, in `data/seed.sql` | My guess |
 | How much raises vary | About 2 points either way, in `futures.py` | My guess |

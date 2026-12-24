@@ -20,9 +20,9 @@ I also had my own version of the question. I'm an international student, and eve
 
 ## The part nobody tells you
 
-Since 2026, the H-1B visa lottery picks people by pay level. The US government expected the lowest level to have about a [15% chance](https://www.govinfo.gov/content/pkg/FR-2025-12-29/html/2025-23853.htm) each year. So you can take the loan, get the good job, do everything right, and still have to leave in 3 years with the loan unpaid.
+Since 2026, the H-1B visa lottery picks people by pay level, and the level depends on your type of job and the area too, not just how much you earn. The US government expected the lowest level to have about a [15% chance](https://www.govinfo.gov/content/pkg/FR-2025-12-29/html/2025-23853.htm) each year. So you can take the loan, get the good job, do everything right, and still have to leave in 3 years with the loan unpaid.
 
-There are good tools for parts of this. NerdWallet has one for [paying off student loans](https://www.nerdwallet.com/student-loans/learn/student-loan-calculator) and one for [comparing US cities](https://www.nerdwallet.com/cost-of-living-calculator), but they're separate and they don't cover other countries. I couldn't find one that asks, "okay, but what if I can't stay?"
+There are good tools for parts of this. NerdWallet has one for [paying off student loans](https://www.nerdwallet.com/student-loans/learn/student-loan-calculator) and one for [comparing US cities](https://www.nerdwallet.com/cost-of-living-calculator), but they're separate. [Rantavo](https://rantavo.com) and [Wiser Move](https://www.thewisermove.com) compare salaries between countries. I couldn't find one that puts your loan and the visa lottery in the same plan and asks, "okay, but what if I can't stay?"
 
 So this one plays your plan out 1,000 times. The lottery, exchange rates and raises are different every time, and it counts how often you'd still be debt-free.
 
@@ -97,6 +97,8 @@ With 1,000 futures, the number can be off by about 3 points just by luck. 100,00
 
 - **Why Flask?** It's one page and two API routes. A bigger framework would mostly be empty folders.
 - **Why SQL files and not a database server?** The data is small and only I change it. It loads into memory, and every change shows up in git.
+- **Why do you get the same answer every time?** The 1,000 futures start from a fixed seed. So if the number changes, it's because you changed something, not because of luck.
+- **What if 100,000 people used it?** Nothing is saved between requests, so I could run more copies of it side by side. The futures are the slow part, so I'd save the answers for plans people ask for a lot.
 - **Why save nothing?** People type in their debt and their salary. If I don't keep it, I can't leak it.
 
 ## Run it
@@ -122,7 +124,7 @@ Every source is in [DATA.md](DATA.md), with the year it's for and whether it's o
 
 ## What it can't tell you
 
-I don't have a neat promise here. Getting picked in the lottery isn't a visa. Your employer still has to apply and get approved, and this assumes they do. It doesn't know if you'll lose your job. Both of those make the real chances lower.
+I don't have a neat promise here. You pick the lottery level yourself, so if that's wrong, the chance is wrong too. Getting picked in the lottery isn't a visa. Your employer still has to apply and get approved, and this assumes they do. It doesn't know if you'll lose your job. Both of those make the real chances lower.
 
 It also leaves out stock, retirement matching and tax refunds. Taxes and prices stay the same every year, and in real life they won't. If you run short of money, it doesn't charge you interest for borrowing to cover it. And some US states are missing, because I couldn't check their rules.
 

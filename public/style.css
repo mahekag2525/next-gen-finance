@@ -281,3 +281,6 @@ footer a { color: var(--marigold); }
   html { scroll-behavior: auto; }
   .date.printed { animation: none; }
 }
+
+/* links on the dark form */
+.hint.f1-only a { color: #f5a614; }
