@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Next Gen Finance: which job gets you debt-free first?</title>
+  <meta name="description" content="Compare up to 3 jobs in any country by when they'd pay off your student loan.">
+  <meta name="theme-color" content="#04333a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%236b1029' d='M2 6h28v7a3 3 0 0 0 0 6v7H2v-7a3 3 0 0 0 0-6z'/><path fill='%23f5a614' d='M20 8h2v3h-2zm0 5h2v3h-2zm0 5h2v3h-2zm0 5h2v2h-2zM6 11h10v3H6zm0 6h7v3H6z'/></svg>">
+  <meta property="og:title" content="Which job gets you debt-free first?">
+  <meta property="og:description" content="Put in your student loan and up to 3 jobs, in any country.">
+  <meta property="og:image" content="https://{{ request.host }}/preview.png">
+  <link rel="preload" href="/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/yatra-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<form id="form" novalidate autocomplete="off">
+<header>
+  <div class="wrap">
+    <p class="brand">Next Gen Finance</p>
+    <h1>Which job gets you <span class="together">debt-free</span> first?</h1>
+    <p class="intro">You have a student loan and a few places you could work. Put them in and see where you'd be free of it soonest, after tax, rent and food.</p>
+    <p class="starter-note">The numbers below are examples, so change them to yours. Nothing you type is saved.</p>
+
+    <div id="loans"></div>
+    <p class="buttons"><button type="button" id="add-loan">Add another loan</button></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="band top">
+  <p id="error" role="alert" hidden></p>
+  <section id="tickets" aria-label="Your jobs"></section>
+  <p class="buttons"><button type="button" id="add-job">Add a third job</button></p>
+
+  <div class="us-only panel row">
+    <label class="grow">In the US, I'd be
+      <select name="visa">
+        <option value="f1_india">an F-1 student from India</option>
+        <option value="f1_other">an F-1 student from another country</option>
+        <option value="resident">a US citizen or resident</option>
+      </select></label>
+    <label class="f1-only grow">My degree is
+      <select name="stem">
+        <option value="yes">STEM (3 years of work)</option>
+        <option value="no">not STEM (1 year of work)</option>
+      </select></label>
+    <label class="f1-only">I came to the US in <input name="first_year" type="number" inputmode="numeric" min="2000" max="2040" value="2025"></label>
+    <p class="hint f1-only">The 3 years need a degree on the government's STEM list and an employer that uses E-Verify. Check with your school.</p>
+  </div>
+  </div>
+
+  <div id="answer">
+    <section class="result">
+      <div class="answer-top">
+      <div>
+        <h2 id="headline" aria-live="polite"></h2>
+        <p id="summary" class="under"></p>
+      </div>
+      <div id="why" hidden>
+        <h3></h3>
+        <ul></ul>
+      </div>
+      </div>
+      <figure>
+        <figcaption id="chart-title"></figcaption>
+        <div id="chart"></div>
+        <div class="leave">
+          <label class="check"><input type="checkbox" name="leave" checked> What if I have to leave?</label>
+          <span class="leave-parts">Work in <select name="leave_from" aria-label="Job to leave"></select>
+          for <select name="leave_years" aria-label="Years before leaving">
+            {% for n in range(1, 10) %}<option value="{{ n }}"{% if n == 3 %} selected{% endif %}>{{ n }} year{{ "s" if n > 1 }}</option>{% endfor %}
+          </select> then go to <select name="leave_to" aria-label="Job to go to"></select></span>
+        </div>
+        <p id="leave-result"></p>
+      </figure>
+      <div class="scroll"><table id="years"></table></div>
+    </section>
+
+    <section id="futures" class="band" aria-labelledby="futures-title">
+      <h2 id="futures-title">Now play it out 1,000 times</h2>
+      <p class="under">The dates on your tickets are for when everything goes to plan. But nobody knows who gets picked in the H-1B visa lottery, where exchange rates go or what raises you'll get. So we change those 1,000 times and count how often it still works out.</p>
+      <div id="levels" class="row">
+        <label hidden><span></span>
+          <select name="level_0">
+            <option value="1">level 1, entry (15% a year)</option>
+            <option value="2">level 2, qualified (31% a year)</option>
+            <option value="3">level 3, experienced (46% a year)</option>
+            <option value="4">level 4, top (61% a year)</option>
+          </select></label>
+        <label hidden><span></span>
+          <select name="level_1">
+            <option value="1">level 1, entry (15% a year)</option>
+            <option value="2">level 2, qualified (31% a year)</option>
+            <option value="3">level 3, experienced (46% a year)</option>
+            <option value="4">level 4, top (61% a year)</option>
+          </select></label>
+        <label hidden><span></span>
+          <select name="level_2">
+            <option value="1">level 1, entry (15% a year)</option>
+            <option value="2">level 2, qualified (31% a year)</option>
+            <option value="3">level 3, experienced (46% a year)</option>
+            <option value="4">level 4, top (61% a year)</option>
+          </select></label>
+      </div>
+      <p id="levels-note" class="hint">The level isn't just about how much you earn. It depends on your job title and the area you work in. Ask the employer, or look it up in the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
+      <div id="chances"></div>
+      <p id="futures-note" class="hint"></p>
+    </section>
+
+    <section>
+      <h2>What if things change?</h2>
+      <p class="under">Move these and watch the dates.</p>
+      <ul id="live" aria-live="polite"></ul>
+      <div class="sliders">
+        <label>Spare money I put on the loan <output></output>
+          <input type="range" name="extra_pct" min="0" max="100" step="5" value="50" data-unit="%"></label>
+        <label>I start work late by <output></output>
+          <input type="range" name="late_months" min="0" max="12" step="1" value="0" data-unit=" months"></label>
+        <label>My loan's interest goes up by <output></output>
+          <input type="range" name="rate_up" min="0" max="4" step="0.5" value="0" data-unit="%"></label>
+        <label>My salary is different by <output></output>
+          <input type="range" name="salary_pct" min="-30" max="30" step="5" value="0" data-unit="%" data-sign></label>
+        <label><span id="currency-label">The loan's currency gets weaker by</span> <output></output>
+          <input type="range" name="currency_pct" min="-20" max="20" step="2" value="0" data-unit="%" data-sign></label>
+        <label>I want to be debt-free in <output></output>
+          <input type="range" name="goal_years" min="1" max="15" step="1" value="5" data-unit=" years"></label>
+      </div>
+      <p id="late-note" class="note" hidden>In your first year of OPT you can only be without a job for 90 days in total. Past that you could lose your status.</p>
+      <p class="buttons"><button type="button" id="reset">Undo these changes</button></p>
+    </section>
+
+    <section>
+      <h2>Where a month's pay goes</h2>
+      <p class="under">An average month in your first year. A longer bar means more pay.</p>
+      <div id="bars"></div>
+      <div class="scroll"><table id="months"></table></div>
+    </section>
+
+    <section>
+      <h2>Money isn't everything</h2>
+      <p class="under">Say how much each thing matters to you, then rate every job from 1 to 5.</p>
+      <div id="matters"></div>
+      <p id="score" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>Keep a copy</h2>
+      <p class="under">Nothing you type here is saved, so download it if you want it later.</p>
+      <p class="buttons"><button type="button" id="download">Download my plan (PDF)</button></p>
+    </section>
+  </div>
+
+  <section class="notes">
+    <h2>Where the numbers come from</h2>
+    <dl class="sources">
+      <dt>Taxes</dt><dd>The newest rules out for each place, for one person with one job. <span id="tax-years"></span>.</dd>
+      <dt>US rent</dt><dd>HUD's Fair Market Rent for 2027, for a one-bedroom. "With a roommate" is 60% of that, because half of a two-bedroom costs 56% to 62% as much in Chicago, Houston and Los Angeles.</dd>
+      <dt>Other US costs</dt><dd>Estimates, moved up or down with each area's prices. Health insurance is the average from KFF's 2026 survey of employers.</dd>
+      <dt>Living costs outside the US</dt><dd>Rough numbers from livingcost.org and Numbeo, checked in December 2026. Change them to yours.</dd>
+      <dt>Visa lottery</dt><dd>The chances are what the US government expected when it started picking by pay level in 2026 (<a href="https://www.govinfo.gov/content/pkg/FR-2025-12-29/html/2025-23853.htm">90 FR 60864</a>). They aren't real results, and they aren't about you personally. We use the same chance every year.</dd>
+      <dt>Exchange rates</dt><dd>From the European Central Bank for 23 December 2026. They don't update by themselves. <span id="rates"></span></dd>
+    </dl>
+    <p>Taxes and prices stay the same every year here, and in real life they won't. The 1,000 futures leave out losing your job, an employer who won't apply for your visa, and an application that gets refused. All of those happen, so real chances are lower. Stock, retirement matching and tax refunds are left out. When you send money home from the US, pay from a bank account, because the 1% transfer tax is for cash, money orders and cashier's checks.</p>
+    <p>This is an estimate to help you think, not tax, visa or financial advice. <a href="https://github.com/mahekag2525/next-gen-finance">See the code and every source</a>.</p>
+  </section>
+  <a id="peek" href="#answer" hidden></a>
+</main>
+</form>
+<footer><div class="wrap"><p>Made by Mahek, who has to make this choice too.</p><p><a href="https://github.com/mahekag2525">More of my work on GitHub</a></p></div></footer>
+
+<template id="loan-template">
+  <fieldset class="loan">
+    <legend>My loan</legend>
+    <div class="row">
+      <label class="grow">I'm borrowing in total
+        <span class="joined"><select data-loan="country" aria-label="Currency"></select><input data-loan="borrowed" type="number" inputmode="numeric" min="0" step="1000"></span></label>
+      <label>Interest a year <span class="percent"><input data-loan="rate_pct" type="number" inputmode="decimal" min="0" max="30" step="0.1"></span></label>
+      <label class="finish">I finish college in
+        <span class="joined"><select name="finish_month" aria-label="Month">{% for m in ["January","February","March","April","May","June","July","August","September","October","November","December"] %}<option value="{{ loop.index }}"{% if m == "May" %} selected{% endif %}>{{ m }}</option>{% endfor %}</select><input name="finish_year" aria-label="Year" type="number" inputmode="numeric" min="2025" max="2040" value="2029"></span></label>
+    </div>
+    <p class="hint">Put in everything you'll borrow for all of college. Leave out the interest, we add that.</p>
+    <details>
+      <summary>More about this loan</summary>
+      <div class="row">
+        <label class="grow">While I study, interest
+          <select data-loan="builds"><option value="yes">builds up (most banks)</option><option value="no">doesn't build up</option></select></label>
+        <label>Years of college <input data-loan="study_years" type="number" inputmode="numeric" min="1" max="8" value="4"></label>
+        <label>Months before payments start <input data-loan="grace_months" type="number" inputmode="numeric" min="0" max="24" value="6"></label>
+        <label>Years to repay <input data-loan="repay_years" type="number" inputmode="numeric" min="1" max="30" value="10"></label>
+      </div>
+    </details>
+    <button type="button" class="remove" aria-label="Remove this loan">Remove</button>
+  </fieldset>
+</template>
+
+<template id="ticket-template">
+  <article class="ticket">
+    <div class="main">
+      <div class="head">
+        <span class="airport" aria-hidden="true"></span>
+        <h2 class="job-letter"></h2>
+        <button type="button" class="remove">Remove</button>
+      </div>
+      <div class="fields">
+        <label>Country <select data-job="country"></select></label>
+        <label class="city">City <select data-job="city"></select></label>
+        <label class="other" hidden>Which country? <input data-job="name" type="text" maxlength="40" placeholder="Japan"></label>
+        <label class="wide salary">Salary a year, before tax
+          <span class="money"><i></i><input data-job="salary" type="number" inputmode="numeric" min="1"></span></label>
+        <label class="check wide"><input data-job="no_offer" type="checkbox"> I don't have an offer yet, show me the salary I'd need</label>
+      </div>
+      <fieldset class="living">
+        <legend>I'd live</legend>
+        <label><input type="radio" data-live="1" checked> alone</label>
+        <label><input type="radio" data-live="0.6"> with a roommate</label>
+        <label><input type="radio" data-live="0"> with family</label>
+      </fieldset>
+      <div class="fields other payslip" hidden>
+        <p class="wide">We don't have this country's tax rules, so copy the pay before and after tax from any payslip there. A friend's or one you find online is fine.</p>
+        <label>Pay before tax <input data-job="payslip_before" type="number" inputmode="decimal" min="1" value="1000"></label>
+        <label>Pay after tax <input data-job="payslip_after" type="number" inputmode="decimal" min="0" value="780"></label>
+        <label>Currency code <input data-job="currency" type="text" maxlength="3" value="JPY"></label>
+        <label>1 US dollar buys <input data-job="per_usd" type="number" inputmode="decimal" min="0" step="any" value="150"></label>
+      </div>
+      <details>
+        <summary>Living costs: <b class="cost-total"></b> a month</summary>
+        <div class="fields three">
+          <label>Rent <span class="money"><i></i><input data-cost="rent" type="number" inputmode="numeric" min="0"></span></label>
+          <label>Food <span class="money"><i></i><input data-cost="food" type="number" inputmode="numeric" min="0"></span></label>
+          <label>Transport <span class="money"><i></i><input data-cost="transport" type="number" inputmode="numeric" min="0"></span></label>
+          <label>Health insurance <span class="money"><i></i><input data-cost="health" type="number" inputmode="numeric" min="0"></span></label>
+          <label>Phone, fun, the rest <span class="money"><i></i><input data-cost="other" type="number" inputmode="numeric" min="0"></span></label>
+        </div>
+        <p class="hint cost-source"></p>
+      </details>
+      <details>
+        <summary>Bonus, raises and moving</summary>
+        <div class="fields three">
+          <label>Signing bonus <span class="money"><i></i><input data-job="signing_bonus" type="number" inputmode="numeric" min="0" value="0"></span></label>
+          <label>Bonus every year <span class="money"><i></i><input data-job="yearly_bonus" type="number" inputmode="numeric" min="0" value="0"></span></label>
+          <label>Raise every year <span class="percent"><input data-job="raise_pct" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="3"></span></label>
+          <label>Cost of moving there <span class="money"><i></i><input data-job="moving" type="number" inputmode="numeric" min="0" value="0"></span></label>
+        </div>
+      </details>
+    </div>
+    <div class="stub">
+      <span class="stamp" hidden></span>
+      <span class="stub-label"></span>
+      <strong class="date"></strong>
+      <span class="after"></span>
+      <span class="change"></span>
+      <span class="warn"></span>
+      <dl></dl>
+      <span class="barcode" aria-hidden="true"></span>
+    </div>
+  </article>
+</template>
+
+<script type="application/json" id="places">{{ places|tojson }}</script>
+<script src="/app.js"></script>
+{% if count_visits %}<script defer src="/_vercel/insights/script.js"></script>{% endif %}
+</body>
+</html>
