@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/mahekag2525/next-gen-finance/actions/workflows/tests.yml/badge.svg)](https://github.com/mahekag2525/next-gen-finance/actions/workflows/tests.yml)
 
+**[Try it here](https://next-gen-finance-teal.vercel.app)**
+
 It turns out the real number is never in the offer letter. The letter tells you the salary. It doesn't tell you what's left after tax, rent and a student loan, or what happens if you don't get to stay in the country.
 
 So I built something that does. You put in your loan and up to 3 jobs, in any country, and it tells you the month you'd actually be debt-free with each one.
@@ -56,15 +58,15 @@ And the thing that helps the most isn't a better visa level. It's a roommate. Th
 | `public/`, `templates/` | The page, in plain JavaScript with no libraries |
 
 ```mermaid
-flowchart LR
-  page[Page] -->|your numbers| inputs[inputs.py checks them]
+flowchart TB
+  page[What you type] --> inputs[inputs.py checks it]
   sql[(SQL data)] --> taxes[taxes.py]
   inputs --> engine[engine.py: if all goes to plan]
   inputs --> futures[futures.py: 1,000 futures]
   taxes --> engine
   taxes --> futures
-  engine --> page
-  futures --> page
+  engine --> answer[The tickets, the chances and the PDF]
+  futures --> answer
 ```
 
 A few parts I like:
