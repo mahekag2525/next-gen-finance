@@ -63,7 +63,7 @@ def test_the_1000_futures_follow_your_choices(page):
     expect(chance).not_to_have_text(before)
     expect(page.locator("#chances canvas")).to_have_count(2)
     expect(page.locator(".cases").first).to_contain_text("In the middle")
-    expect(page.locator(".cases").first.locator("dd")).to_have_count(3)
+    expect(page.locator(".cases").first.locator("dt")).to_have_count(3)
     page.locator("[name=visa]").select_option("resident")
     expect(page.locator("[name=level_0]")).to_be_hidden()
     page.locator("[data-loan=borrowed]").fill("0")
