@@ -26,19 +26,22 @@
     <h1>Which job gets you <span class="together">debt-free</span> first?</h1>
     <p class="intro">You have a student loan and a few places you could work. Put them in and see where you'd be free of it soonest, after tax, rent and food.</p>
     <p class="buttons"><button type="button" id="quick-start">Not sure? Answer a few quick questions</button></p>
-    <p class="starter-note">The numbers below are examples, so change them to yours. We never keep what you type.</p>
+    <p class="starter-note">Grey numbers are examples, so type yours over them. We never keep what you type.</p>
 
+    <h2 class="step">Your loan</h2>
     <div id="loans"></div>
-    <p class="buttons"><button type="button" id="add-loan">Add another loan</button></p>
+    <p class="buttons"><button type="button" id="add-loan" class="quiet">+ Add another loan</button></p>
   </div>
 </header>
 
 <main class="wrap">
   <div class="band top">
   <p id="error" role="alert" hidden></p>
+  <h2 class="step">Your jobs</h2>
   <section id="tickets" aria-label="Your jobs"></section>
-  <p class="buttons"><button type="button" id="add-job">Add a third job</button></p>
+  <p class="buttons"><button type="button" id="add-job" class="quiet">+ Add a third job</button></p>
 
+  <h2 class="step us-only">You, in the US</h2>
   <div class="us-only panel row">
     <label class="grow">In the US, I'd be
       <select name="visa">
@@ -56,11 +59,28 @@
       <summary>The 3 years aren't automatic</summary>
       <p>You need a degree on the government's STEM list, an employer that uses E-Verify, and a training plan your school approves. <a href="https://studyinthestates.dhs.gov/stem-opt-hub/additional-resources/stem-opt-extension-overview">See the full rules</a>.</p>
     </details>
+    <div id="levels" class="row">
+      {% for n in range(3) %}<label hidden><span></span>
+        <select name="level_{{ n }}">
+          <option value="1">level 1, first job (15% chance a year)</option>
+          <option value="2">level 2, qualified (31% chance a year)</option>
+          <option value="3">level 3, experienced (46% chance a year)</option>
+          <option value="4">level 4, top (61% chance a year)</option>
+          <option value="0">my employer won't sponsor me</option>
+        </select></label>
+      {% endfor %}
+    </div>
+    <details id="levels-note">
+      <summary>What's my level?</summary>
+      <p class="hint">Start with level 1 if it's your first job. To stay after your student permit you need an H-1B visa, and higher pay levels get picked more. Your level depends on your job title, area and pay. Ask the employer, or use the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
+    </details>
   </div>
   </div>
 
   <div id="answer">
     <section class="result">
+      <p class="step">Your results <span id="example-tag">Example</span></p>
+      <p class="kicker">If everything goes to plan</p>
       <div class="answer-top">
       <div>
         <h2 id="headline" aria-live="polite"></h2>
@@ -70,6 +90,7 @@
         <h3></h3>
         <ul></ul>
       </div>
+      <dl id="facts"></dl>
       </div>
       <figure>
         <figcaption id="chart-title"></figcaption>
@@ -88,41 +109,11 @@
     </section>
 
     <section id="futures" class="band" aria-labelledby="futures-title">
+      <p class="kicker">When it doesn't go to plan</p>
       <h2 id="futures-title">Now play it out 1,000 times</h2>
-      <p class="under">Real life won't go exactly to plan. So we try your plan 1,000 times, and only these change:</p>
+      <p class="under">Only these change each time:</p>
       <ul class="changes"><li>{{ term("Visa lottery", "More people want the H-1B work visa than can get it, so the US picks by lottery every year.") }}</li><li>{{ term("Exchange rates", "What your pay is worth in the loan's currency. It keeps moving.") }}</li><li>{{ term("Your raises", "Some years you get a bigger raise, some years a smaller one.") }}</li></ul>
-      <div id="levels" class="row">
-        <label hidden><span></span>
-          <select name="level_0">
-            <option value="1">level 1, entry (15% a year)</option>
-            <option value="2">level 2, qualified (31% a year)</option>
-            <option value="3">level 3, experienced (46% a year)</option>
-            <option value="4">level 4, top (61% a year)</option>
-            <option value="0">my employer won't sponsor me</option>
-          </select></label>
-        <label hidden><span></span>
-          <select name="level_1">
-            <option value="1">level 1, entry (15% a year)</option>
-            <option value="2">level 2, qualified (31% a year)</option>
-            <option value="3">level 3, experienced (46% a year)</option>
-            <option value="4">level 4, top (61% a year)</option>
-            <option value="0">my employer won't sponsor me</option>
-          </select></label>
-        <label hidden><span></span>
-          <select name="level_2">
-            <option value="1">level 1, entry (15% a year)</option>
-            <option value="2">level 2, qualified (31% a year)</option>
-            <option value="3">level 3, experienced (46% a year)</option>
-            <option value="4">level 4, top (61% a year)</option>
-            <option value="0">my employer won't sponsor me</option>
-          </select></label>
-      </div>
-      <details id="levels-note">
-        <summary>Which one do I pick?</summary>
-        <p class="hint">If it's your first job, start with level 1. To keep working in the US after your student permit, you need an H-1B visa, and there's a lottery for it. Higher pay levels get picked more. Your level depends on your job title, area and pay. Ask the employer, or use the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
-      </details>
       <div id="chances"></div>
-      <p class="hint left-out">This leaves out layoffs and visa applications that get refused.</p>
       <details>
         <summary>How sure is this?</summary>
         <p id="futures-note" class="hint"></p>
@@ -160,7 +151,7 @@
 
     <section>
       <h2>Money isn't everything</h2>
-      <p class="under">Say how much each thing matters to you, then rate every job from 1 to 5.</p>
+      <p class="under">Rate what matters to you. This never changes your debt-free date.</p>
       <div id="matters"></div>
       <p id="score" aria-live="polite"></p>
     </section>
@@ -202,7 +193,7 @@
     <button type="button" id="quick-back" class="remove" hidden>Back</button>
     <button type="button" id="quick-close" class="remove">Close</button>
   </div>
-  <div class="quick-track"><i id="quick-bar"></i></div>
+  <ol id="quick-steps"><li>Your loan</li><li>Your jobs</li><li>You</li><li>Results</li></ol>
   <form id="quick-form" novalidate autocomplete="off"><div id="quick-body"></div></form>
 </dialog>
 
