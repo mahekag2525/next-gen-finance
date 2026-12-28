@@ -116,6 +116,141 @@ def test_code_typed_into_a_box_stays_text(page):
     assert page.locator("img").count() == 0
 
 
+def test_a_saved_plan_comes_back(page):
+    page.locator("#add-job").click()
+    ticket(page, 0).locator("[data-job=salary]").fill("101000")
+    ticket(page, 0).get_by_label("with a roommate").check()
+    ticket(page, 1).locator("[data-cost=rent]").evaluate("(box) => { box.closest('details').open = true }")
+    ticket(page, 1).locator("[data-cost=food]").fill("12345")
+    page.locator("[name=stem]").select_option("no")
+    set_slider(page, "rating_2_family", 5)
+    page.locator("#summary select").select_option("IN")
+    expect(ticket(page, 0).locator("dd").first).to_contain_text("₹")
+    page.locator("#save").click()
+    expect(page.locator("#save-note")).to_have_text("Saved.")
+    dates = page.locator(".ticket .date").all_inner_texts()
+
+    page.reload()
+    expect(page.locator(".ticket .date")).to_have_text(dates)
+    expect(ticket(page, 0).locator("[data-job=salary]")).to_have_value("101000")
+    expect(ticket(page, 0).get_by_label("with a roommate")).to_be_checked()
+    expect(ticket(page, 1).locator("[data-cost=food]")).to_have_value("12345")
+    expect(page.locator("[name=stem]")).to_have_value("no")
+    expect(page.locator("[name=rating_2_family]")).to_have_value("5")
+    expect(ticket(page, 0).locator("dd").first).to_contain_text("₹")
+
+    page.locator("#forget").click()
+    page.reload()
+    expect(page.locator(".ticket")).to_have_count(2)
+    expect(ticket(page, 0).locator("[data-job=salary]")).to_have_value("90000")
+
+
+def test_a_broken_saved_plan_does_not_break_the_page(page):
+    page.evaluate("localStorage.setItem('my-plan', '{\"loans\": 1}')")
+    page.reload()
+    expect(page.locator(".ticket")).to_have_count(2)
+    expect(page.locator(".loan")).to_have_count(1)
+    expect(page.locator("#headline")).to_contain_text("Chicago gets you debt-free")
+
+
+def test_money_sent_home_slows_you_down_and_shows_up(page):
+    page.locator("#months").scroll_into_view_if_needed()
+    expect(page.locator("#months")).not_to_contain_text("Sent home")
+    box = ticket(page, 0).locator("[data-cost=sent_home]")
+    box.evaluate("(box) => { box.closest('details').open = true }")
+    before = ticket(page, 0).locator(".date").inner_text()
+    box.fill("300")
+    expect(ticket(page, 0).locator(".date")).not_to_have_text(before)
+    expect(page.locator("#months")).to_contain_text("Sent home")
+    expect(page.locator("#why")).to_contain_text("send home $300 a month from Chicago")
+
+
+def test_the_quick_questions_fill_in_the_page(page):
+    page.locator("#quick-start").click()
+    quick = page.locator("#quick")
+    press = lambda name: quick.get_by_role("button", name=name, exact=True).click()
+    press("Next")
+    expect(quick).to_contain_text("A rough guess is fine")
+    quick.get_by_label("Amount").fill("4000000")
+    press("Next")
+    press("Not sure, use 10%")
+    press("2029")
+    press("Next")
+    quick.get_by_label("Pay a year").fill("85000")
+    page.keyboard.press("Enter")
+    quick.get_by_label("Country").select_option("GB")
+    press("Next")
+    press("Not sure, use £38,000")
+    press("Back")
+    quick.get_by_label("Pay a year").fill("40000")
+    press("Next")
+    press("A roommate")
+    press("A student from India")
+    press("Yes")
+    expect(quick.locator("h2")).to_contain_text("debt-free")
+    expect(quick.locator(".quick-dates li")).to_have_count(2)
+    press("See the full plan")
+    expect(quick).to_be_hidden()
+    expect(page.locator("#headline")).to_be_in_viewport()
+    expect(page.locator("[data-loan=borrowed]")).to_have_value("4000000")
+    expect(ticket(page, 0).locator("[data-job=salary]")).to_have_value("85000")
+    expect(ticket(page, 1).locator("[data-job=salary]")).to_have_value("40000")
+    expect(ticket(page, 1).get_by_label("with a roommate")).to_be_checked()
+
+
+def test_the_quick_questions_skip_what_you_do_not_need(page):
+    page.goto(page.url + "#quick")
+    page.reload()
+    quick = page.locator("#quick")
+    press = lambda name: quick.get_by_role("button", name=name, exact=True).click()
+    press("I don't have a loan")
+    press("2029")
+    quick.get_by_label("Country").select_option("IN")
+    press("Next")
+    quick.get_by_role("button", name="Not sure").click()
+    press("Just the one place")
+    press("Family")
+    expect(quick.locator("h2")).to_contain_text("after 5 years")
+
+
+def test_closing_the_quick_questions_changes_nothing(page):
+    page.locator("#quick-start").click()
+    page.locator("#quick").get_by_label("Amount").fill("1")
+    page.keyboard.press("Escape")
+    expect(page.locator("#quick")).to_be_hidden()
+    expect(page.locator("[data-loan=borrowed]")).to_have_value("5000000")
+
+
+def test_words_explain_themselves(page):
+    tip = page.locator("#tip")
+    word = page.locator(".term", has_text="Interest").first
+    word.hover()
+    expect(tip).to_have_text("What the bank charges you for the loan every year.")
+    page.mouse.move(0, 0)
+    expect(tip).to_be_hidden()
+    word.click()
+    expect(tip).to_be_visible()
+    expect(page.locator("[data-loan=rate_pct]")).not_to_be_focused()
+    page.keyboard.press("Escape")
+    expect(tip).to_be_hidden()
+    for one in page.locator(".term:visible").all():
+        one.focus()
+        assert len(tip.inner_text().split()) <= 20
+
+
+def test_you_can_slide_across_the_chart(page):
+    now = page.locator("#chart-now")
+    expect(now).to_contain_text("2034")
+    before = now.inner_text()
+    page.locator("#chart svg").hover(position={"x": 90, "y": 100})
+    expect(now).to_contain_text("2029")
+    expect(now).to_contain_text("in debt")
+    assert now.inner_text() != before
+    page.locator("#chart svg").focus()
+    page.keyboard.press("ArrowRight")
+    expect(now).to_contain_text("2030")
+
+
 def test_download(page):
     with page.expect_download() as download:
         page.locator("#download").click()
