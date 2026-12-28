@@ -71,9 +71,10 @@ function askPay(name) {
 
 const cityName = (place) => cities.find((c) => c.id === place.city).name;
 
-// Each question says when to ask it, what to ask, and how to save the answer.
+// Each question says which part it's in, when to ask it, what to ask, and how to save the answer.
 const QUESTIONS = [
   {
+    part: 0,
     ask: () => "How much will you borrow for college?",
     help: "For all your years together. A guess is fine.",
     show: () => {
@@ -87,6 +88,7 @@ const QUESTIONS = [
     },
   },
   {
+    part: 0,
     when: () => said.borrowed > 0,
     ask: () => "What's the interest on it?",
     help: "The extra the bank charges you every year. It's in your loan letter.",
@@ -100,15 +102,17 @@ const QUESTIONS = [
     },
   },
   {
+    part: 0,
     ask: () => "When do you finish college?",
     show: () => {
       const year = new Date().getFullYear();
       return { boxes: choices([0, 1, 2, 3, 4, 5].map((n) => [year + n, String(year + n)]), "finish") };
     },
   },
-  { ask: () => "Where could you work?", show: () => askPlace("first", { country: "US", city: "chicago" }) },
-  { ask: () => `What would ${cityName(said.first)} pay a year?`, help: "Before tax.", show: () => askPay("first") },
+  { part: 1, ask: () => "Where could you work?", show: () => askPlace("first", { country: "US", city: "chicago" }) },
+  { part: 1, ask: () => `What would ${cityName(said.first)} pay a year?`, help: "Before tax.", show: () => askPay("first") },
   {
+    part: 1,
     ask: () => "Where else could you work?",
     show: () => ({
       ...askPlace("second", { country: "IN", city: "bengaluru" }),
@@ -116,17 +120,20 @@ const QUESTIONS = [
     }),
   },
   {
+    part: 1,
     when: () => said.second,
     ask: () => `What would ${cityName(said.second)} pay a year?`,
     help: "Before tax.",
     show: () => askPay("second"),
   },
   {
+    part: 2,
     ask: () => "Who would you live with?",
     help: "Rent is usually the biggest bill.",
     show: () => ({ boxes: choices([["1", "Alone"], ["0.6", "A roommate"], ["0", "Family"]], "live") }),
   },
   {
+    part: 2,
     when: worksInUS,
     ask: () => "In the US, you'd be",
     show: () => ({
@@ -135,12 +142,21 @@ const QUESTIONS = [
     }),
   },
   {
+    part: 2,
     when: () => worksInUS() && said.visa !== "resident",
     ask: () => "Is your degree STEM?",
     help: "Science, tech, engineering or math. It can give you 3 years to work in the US, not 1.",
     show: () => ({ boxes: choices([["yes", "Yes"], ["no", "No"], ["no", "Not sure"]], "stem") }),
   },
 ];
+
+function markPart(part) {
+  $$("#quick-steps li").forEach((step, i) => {
+    step.classList.toggle("on", i <= part);
+    if (i === part) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  });
+}
 
 const wanted = (question) => !question.when || question.when();
 
@@ -189,7 +205,7 @@ function draw() {
     }
   };
   $("#quick-back").hidden = past.length < 2;
-  $("#quick-bar").style.width = `${(past.at(-1) / QUESTIONS.length) * 100}%`;
+  markPart(question.part);
   heading.focus();
 }
 
@@ -214,6 +230,7 @@ function fillForm() {
     field.first_year.value = said.finish - 4;
     if (said.visa !== "resident") field.stem.value = said.stem;
   }
+  for (const input of $$(".example", form)) input.classList.remove("example"); // these are their answers now
   $("#reset").click(); // old "what if" changes would mix with the new answers
 }
 
@@ -233,7 +250,7 @@ async function finish() {
       item.style.setProperty("--key", COLORS[i]);
       item.append(names[i], element("strong", "", date.textContent));
       const chance = futures?.jobs[i].by_year[years - 1];
-      if (chance !== undefined) item.append(element("span", "", `${percent(chance)} chance within ${years} years`));
+      if (chance !== undefined) item.append(element("span", "", `${percent(chance)} of 1,000 tries got there in ${years} years`));
       list.append(item);
     });
   }
@@ -249,8 +266,8 @@ async function finish() {
   const buttons = element("div", "quick-buttons");
   buttons.append(open, again);
   body.replaceChildren(heading, list,
-    element("p", "under", "We guessed your rent, food and raises. You can change them in the full plan."), buttons);
-  $("#quick-bar").style.width = "100%";
+    element("p", "under", `We guessed your rent, food and raises. ${leftOut({ visa_until: lastResult?.jobs.some((job) => job.visa_until) })}.`), buttons);
+  markPart(3);
   past.push(QUESTIONS.length); // so Back goes to the last question
   $("#quick-back").hidden = false;
   heading.focus();

@@ -73,7 +73,7 @@ def make_pdf(result):
         pdf.set_font("Helvetica", "B", 10)
         pdf.set_text_color(*TEAL)
         pdf.multi_cell(0, 5, plain(f"Chance of being debt-free within {years} year{'s' if years > 1 else ''}, from 1,000 "
-                                   f"possible futures: {chances}."), new_x="LMARGIN", new_y="NEXT")
+                                   f"possible futures: {chances}. Layoffs and refused visas aren't counted."), new_x="LMARGIN", new_y="NEXT")
 
     pdf.ln(3)
     pdf.set_font("Helvetica", "", 8)

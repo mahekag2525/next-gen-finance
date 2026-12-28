@@ -4,6 +4,7 @@ These get skipped if Playwright isn't installed. See the README for how to turn 
 """
 
 import os
+import re
 from threading import Thread
 
 import pytest
@@ -249,6 +250,47 @@ def test_you_can_slide_across_the_chart(page):
     page.locator("#chart svg").focus()
     page.keyboard.press("ArrowRight")
     expect(now).to_contain_text("2030")
+
+
+def test_the_main_facts_come_first(page):
+    facts = page.locator("#facts")
+    expect(facts.locator("div")).to_have_count(4)
+    expect(facts).to_contain_text(ticket(page, 0).locator(".date").inner_text())
+    expect(facts).to_contain_text("Not counting layoffs or refused visas")
+    expect(facts).to_contain_text("If you leave after 3 years")
+    page.locator("[name=leave]").uncheck()
+    expect(facts.locator("div")).to_have_count(3)
+    page.locator("[data-loan=borrowed]").fill("0")
+    expect(facts).to_contain_text("Saved after 5 years")
+    expect(facts.locator("div")).to_have_count(2)
+
+
+def test_examples_stay_grey_until_you_type_yours(page):
+    loan = page.locator("[data-loan=borrowed]")
+    grey = re.compile("example")
+    expect(page.locator("#example-tag")).to_be_visible()
+    page.locator("[data-loan=country]").select_option("US")
+    expect(loan).to_have_value("50000")  # not 50 lakh dollars
+    loan.click()
+    page.keyboard.type("42000")
+    expect(loan).to_have_value("42000")
+    expect(loan).not_to_have_class(grey)
+    page.locator("[data-loan=country]").select_option("GB")
+    expect(loan).to_have_value("42000")
+    for i in (0, 1):
+        expect(page.locator("#example-tag")).to_be_visible()
+        salary = ticket(page, i).locator("[data-job=salary]")
+        expect(salary).to_have_class(grey)
+        salary.click()
+        page.keyboard.type("80000")
+        expect(salary).to_have_value("80000")
+    expect(page.locator("#example-tag")).to_be_hidden()
+    page.locator("#save").click()
+    page.reload()
+    expect(page.locator("#example-tag")).to_be_hidden()
+    expect(page.locator("[data-loan=rate_pct]")).to_have_class(grey)
+    ticket(page, 0).locator("[data-job=country]").select_option("DE")
+    expect(page.locator("#example-tag")).to_be_visible()
 
 
 def test_download(page):
