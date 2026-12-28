@@ -601,7 +601,7 @@ function showFutures(result, names) {
     const month = start[1] - 1 + months;
     return monthYear([start[0] + Math.floor(month / 12), (month % 12) + 1]);
   };
-  const usually = (months) => (months ? `usually debt-free around ${after(months)}` : "usually not debt-free within 15 years");
+  const usually = (months) => (months ? `debt-free around ${after(months)}` : "not debt-free in 15 years");
   // Someone without a visa goes to the first job outside the US, or the one picked under the chart.
   const boxes = $$(".ticket");
   const abroad = (i) => jobInput(boxes[i], "country").value !== "US";
@@ -620,19 +620,19 @@ function showFutures(result, names) {
     // Good and bad are the 100th and 900th of the 1,000, so one very lucky future doesn't decide them.
     const cases = element("dl", "cases");
     for (const [name, months, meaning] of [
-      ["If it goes well", job.early, "1 in 10 are this fast"],
-      ["In the middle", job.typical, "half are faster, half are slower"],
-      ["If it goes badly", job.late, "1 in 10 are slower than this"],
+      ["Goes well", job.early, "fastest 10%"],
+      ["In the middle", job.typical, "half by then"],
+      ["Goes badly", job.late, "slowest 10%"],
     ]) {
-      const date = element("dd", "", months ? after(months) : "over 15 years");
-      date.append(element("small", "", meaning));
-      cases.append(element("dt", "", name), date);
+      const one = element("div");
+      one.append(element("dt", "", name), element("dd", "", months ? after(months) : "15+ years"), element("dd", "meaning", meaning));
+      cases.append(one);
     }
     box.append(cases);
     if (job.visa) {
       const picked = Math.round(job.visa.picked * futures.count);
-      box.append(element("p", "", `You're picked in the lottery in ${picked} of them, ${usually(job.visa.if_picked)}.`),
-        element("p", "", `In the other ${futures.count - picked} you move to ${names[home]}, ${usually(job.visa.if_not)}.`));
+      box.append(element("p", "", `Picked in the lottery (${picked}): ${usually(job.visa.if_picked)}`),
+        element("p", "", `Not picked, move to ${names[home]} (${futures.count - picked}): ${usually(job.visa.if_not)}`));
     }
     return box;
   }));

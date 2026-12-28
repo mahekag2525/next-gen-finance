@@ -285,9 +285,18 @@ footer a { color: var(--marigold); }
 /* links on the dark form */
 .hint.f1-only a { color: #f5a614; }
 
-/* The good, middle and bad futures */
-.cases { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 14px 0 0; }
-.cases dt { color: #f4dfe3; }
-.cases dd { margin: 0; font-weight: 650; }
-.cases small { display: block; font-weight: 350; font-size: .95rem; color: #f4dfe3; }
+/* What changes in each future, and the good, middle and bad ones */
+.changes { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.changes li { padding: 6px 14px; border: 2px solid var(--marigold); color: var(--marigold); font-weight: 650; }
+.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; max-width: 480px; margin: 18px 0 0; background: rgb(255 255 255 / .3); }
+.cases div { padding: 12px 10px 12px 0; background: var(--burgundy); }
+.cases div + div { padding-left: 12px; }
+.cases dt { color: #f4dfe3; font-size: .95rem; }
+.cases dd { margin: 0; font-weight: 700; font-size: 1.2rem; }
+.cases .meaning { font-weight: 350; font-size: .9rem; color: #f4dfe3; }
+#futures summary, .f1-only summary { color: #f4dfe3; }
+#futures details { margin-top: 12px; }
+#futures .left-out { margin-top: 28px; }
+.f1-only p { margin: 8px 0 0; }
+.notes summary { font-weight: 700; color: var(--ink); }
 .sliders small { grid-column: 1 / -1; font-size: .95rem; line-height: 1.3; color: var(--quiet); }
