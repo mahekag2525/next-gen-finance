@@ -138,12 +138,11 @@ button.remove:hover { background: none; color: var(--burgundy); }
 
 /* Results */
 #answer > section { margin-top: 76px; }
-.answer-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px 56px; align-items: start; }
-#headline { max-width: 20ch; font-size: clamp(2.6rem, 6.2vw, 4.2rem); line-height: .98; letter-spacing: -.025em; color: var(--burgundy); }
+#headline { max-width: 26ch; font-size: clamp(2.6rem, 6.4vw, 4.6rem); line-height: .98; letter-spacing: -.025em; color: var(--burgundy); }
 #summary select { width: auto; height: 38px; margin-left: 4px; font-size: 1.05rem; }
-#why { max-width: 66ch; padding-top: 4px; }
+#why { margin-top: 34px; }
 #why h3 { font-size: 1.6rem; }
-#why ul { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 1.08rem; line-height: 1.4; }
+#why ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px 40px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 1.08rem; line-height: 1.4; }
 #why li { padding-left: 18px; border-left: 4px solid var(--marigold); }
 figure { margin: 40px 0 0; padding-top: 24px; border-top: 2px solid var(--teal); }
 figcaption { margin-bottom: 8px; font-weight: 700; font-size: 1.1rem; }
@@ -241,7 +240,6 @@ footer a { color: var(--marigold); }
 #peek { display: none; }
 
 @media (max-width: 860px) {
-  .answer-top { grid-template-columns: 1fr; }
   .ticket { grid-template-columns: 1fr; }
   .stub { padding: 28px 28px 20px; border-left: 0; border-top: 3px dashed var(--paper); }
   .stub::before, .stub::after { top: -16px; bottom: auto; }
@@ -377,14 +375,13 @@ body { counter-reset: step; }
 :is(header, .band) button.quiet:hover { background: none; color: #fff; }
 
 /* The four things to know */
-#facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2px; margin: 14px 0 0; grid-column: 1 / -1; }
-@media (max-width: 860px) { #why { order: 1; } }
+#facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2px; margin: 30px 0 18px; }
 #facts div { padding: 20px 22px; background: var(--mist); }
 #facts div:first-child { background: var(--marigold); }
 #facts dt { font-weight: 700; }
 #facts dd { margin: 0; line-height: 1.3; color: var(--quiet); }
 #facts div:first-child dd { color: var(--ink); }
-#facts .big { margin: 4px 0 6px; font: 700 2.5rem/1 var(--times); letter-spacing: -.02em; color: var(--burgundy); }
+#facts .big { white-space: nowrap; margin: 4px 0 6px; font: 700 2.5rem/1 var(--times); letter-spacing: -.02em; color: var(--burgundy); }
 #facts div:first-child .big { color: var(--burgundy); }
 
 .panel #levels { flex-basis: 100%; margin: 0; }
@@ -411,4 +408,44 @@ body { counter-reset: step; }
   .cases { grid-template-columns: 1fr; gap: 0; background: none; border-top: 1px solid rgb(255 255 255 / .3); }
   .cases div { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; padding: 8px 0 !important; border-bottom: 1px solid rgb(255 255 255 / .3); }
   .cases .meaning { display: none; }
+}
+
+/* The debt-free date is the answer, so it gets the most room */
+@media (min-width: 861px) {
+  #facts { grid-template-columns: 1.5fr; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  #facts div:first-child .big { font-size: 4rem; }
+}
+
+/* Detail stays one tap away */
+.numbers { margin-top: 20px; }
+.numbers > summary, .stub summary { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.numbers > summary { color: var(--burgundy); }
+.numbers table { margin-top: 10px; }
+.stub details dl { margin-top: 6px; padding-top: 0; border-top: 0; }
+.stub .main-facts { margin-bottom: 6px; }
+.stub details { margin-bottom: 14px; }
+#futures .key { margin: 30px 0 -14px; }
+
+/* What the chart means, written on the chart */
+#chart .debt-zone { fill: #f7e6ea; }
+#chart .zone { font-weight: 700; font-size: 15px; fill: var(--sea); }
+#chart .debt-zone + .zone { fill: #8c1737; }
+
+/* Big enough for a thumb */
+@media (max-width: 860px) {
+  summary { padding: 11px 0; }
+  .living { gap: 0 22px; }
+  .living legend { width: 100%; }
+  .living label { min-height: 44px; }
+  input[type=range] { height: 44px; }
+  button.remove { min-height: 44px; padding-inline: 10px; }
+  #why ul { grid-template-columns: 1fr; }
+  #answer > section { margin-top: 60px; }
+}
+@media (max-width: 620px) {
+  h1 { font-size: 2.9rem; }
+  #facts div:first-child { grid-column: 1 / -1; }
+  #facts div:first-child .big { font-size: 3.2rem; }
+  #facts div:last-child:nth-child(even) { grid-column: 1 / -1; }
+  #matters { margin-top: 0; }
 }

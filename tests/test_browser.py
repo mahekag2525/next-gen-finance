@@ -156,7 +156,6 @@ def test_a_broken_saved_plan_does_not_break_the_page(page):
 
 
 def test_money_sent_home_slows_you_down_and_shows_up(page):
-    page.locator("#months").scroll_into_view_if_needed()
     expect(page.locator("#months")).not_to_contain_text("Sent home")
     box = ticket(page, 0).locator("[data-cost=sent_home]")
     box.evaluate("(box) => { box.closest('details').open = true }")
@@ -311,6 +310,17 @@ def test_with_only_us_jobs_it_says_it_assumes_you_stay(page):
 def test_a_salary_we_have_not_checked_says_why(page):
     ticket(page, 0).locator("[data-job=salary]").fill("300000")
     expect(page.locator("#error")).to_contain_text("up to $220,000")
+
+
+def test_details_are_one_click_away(page):
+    for words, inside in [("See it as numbers", "#years"), ("See every tax and bill", "#months"), ("Rate your jobs", "#matters")]:
+        expect(page.locator(inside)).to_be_hidden()
+        page.get_by_text(words, exact=True).click()
+        expect(page.locator(inside)).to_be_visible()
+    payment = ticket(page, 0).get_by_text("Loan payment")
+    expect(payment).to_be_hidden()
+    ticket(page, 0).get_by_text("More numbers").click()
+    expect(payment).to_be_visible()
 
 
 def test_download(page):
