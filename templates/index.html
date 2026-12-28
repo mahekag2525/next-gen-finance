@@ -49,7 +49,10 @@
         <option value="no">not STEM (1 year of work)</option>
       </select></label>
     <label class="f1-only">I came to the US in <input name="first_year" type="number" inputmode="numeric" min="2000" max="2040" value="2025"></label>
-    <p class="hint f1-only">The 3 years aren't automatic. You need a degree on the government's STEM list, an employer that uses E-Verify, and a training plan your school approves. <a href="https://studyinthestates.dhs.gov/stem-opt-hub/additional-resources/stem-opt-extension-overview">See the full rules</a>.</p>
+    <details class="hint f1-only">
+      <summary>The 3 years aren't automatic</summary>
+      <p>You need a degree on the government's STEM list, an employer that uses E-Verify, and a training plan your school approves. <a href="https://studyinthestates.dhs.gov/stem-opt-hub/additional-resources/stem-opt-extension-overview">See the full rules</a>.</p>
+    </details>
   </div>
   </div>
 
@@ -82,7 +85,8 @@
 
     <section id="futures" class="band" aria-labelledby="futures-title">
       <h2 id="futures-title">Now play it out 1,000 times</h2>
-      <p class="under">The dates on your tickets are for when everything goes to plan. Real life won't. So we play your plan out 1,000 times, and each time only three things change: if you're picked in the H-1B visa lottery, how exchange rates move, and how big your raises are. Your loan, rent and starting salary stay the way you typed them.</p>
+      <p class="under">Real life won't go exactly to plan. So we try your plan 1,000 times, and only these change:</p>
+      <ul class="changes"><li>Visa lottery</li><li>Exchange rates</li><li>Your raises</li></ul>
       <div id="levels" class="row">
         <label hidden><span></span>
           <select name="level_0">
@@ -106,9 +110,16 @@
             <option value="4">level 4, top (61% a year)</option>
           </select></label>
       </div>
-      <p id="levels-note" class="hint">The H-1B is the visa that lets you keep working in the US after college. There aren't enough, so there's a lottery, and a higher pay level gets a better chance. The level isn't just about how much you earn. It depends on your job title and the area you work in. Ask the employer, or look it up in the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
+      <details id="levels-note">
+        <summary>What's this level?</summary>
+        <p class="hint">To keep working in the US after your student permit, you need an H-1B visa, and there's a lottery for it. Higher pay levels get picked more. Your level depends on your job title, area and pay. Ask the employer, or use the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
+      </details>
       <div id="chances"></div>
-      <p id="futures-note" class="hint"></p>
+      <p class="hint left-out">This leaves out layoffs, and employers who won't sponsor you.</p>
+      <details>
+        <summary>How sure is this?</summary>
+        <p id="futures-note" class="hint"></p>
+      </details>
     </section>
 
     <section>
@@ -122,10 +133,10 @@
           <input type="range" name="late_months" min="0" max="12" step="1" value="0" data-unit=" months"></label>
         <label>My loan's interest goes up by <output></output>
           <input type="range" name="rate_up" min="0" max="4" step="0.5" value="0" data-unit="%" aria-describedby="rate-help">
-          <small id="rate-help">Some banks can raise your rate later. If yours is fixed, leave this at 0.</small></label>
+          <small id="rate-help">Fixed rate? Leave this at 0.</small></label>
         <label>My salary is different by <output></output>
           <input type="range" name="salary_pct" min="-30" max="30" step="5" value="0" data-unit="%" data-sign aria-describedby="salary-help">
-          <small id="salary-help">Not sure what you'll be offered? Try 10% less and see if it still works.</small></label>
+          <small id="salary-help">Not sure yet? Try 10% less.</small></label>
         <label><span id="currency-label">The loan's currency gets weaker by</span> <output></output>
           <input type="range" name="currency_pct" min="-20" max="20" step="2" value="0" data-unit="%" data-sign></label>
         <label>I want to be debt-free in <output></output>
@@ -157,7 +168,9 @@
   </div>
 
   <section class="notes">
-    <h2>Where the numbers come from</h2>
+    <p>This is an estimate to help you think, not tax, visa or financial advice. <a href="https://github.com/mahekag2525/next-gen-finance">See the code and every source</a>.</p>
+    <details>
+    <summary>Where the numbers come from</summary>
     <dl class="sources">
       <dt>Taxes</dt><dd>The newest rules out for each place, for one person with one job. <span id="tax-years"></span>.</dd>
       <dt>US rent</dt><dd>HUD's Fair Market Rent for 2027, for a one-bedroom. "With a roommate" is 60% of that, because half of a two-bedroom costs 56% to 62% as much in Chicago, Houston and Los Angeles.</dd>
@@ -167,7 +180,7 @@
       <dt>Exchange rates</dt><dd>From the European Central Bank for 23 December 2026. They don't update by themselves. <span id="rates"></span></dd>
     </dl>
     <p>Taxes and prices stay the same every year here, and in real life they won't. The 1,000 futures leave out losing your job, an employer who won't apply for your visa, and an application that gets refused. All of those happen, so real chances are lower. Stock, retirement matching and tax refunds are left out. When you send money home from the US, pay from a bank account, because the 1% transfer tax is for cash, money orders and cashier's checks.</p>
-    <p>This is an estimate to help you think, not tax, visa or financial advice. <a href="https://github.com/mahekag2525/next-gen-finance">See the code and every source</a>.</p>
+    </details>
   </section>
   <a id="peek" href="#answer" hidden></a>
 </main>
