@@ -10,7 +10,7 @@ So I built something that does. You put in your loan and up to 3 jobs, in any co
 
 ![Next Gen Finance](demo.gif)
 
-> The numbers on the page at the start are just examples. I never keep what you type. You can save it in your own browser if you want.
+> The grey numbers on the page at the start are just examples. I never keep what you type. You can save it in your own browser if you want.
 
 ## Why I made this
 
