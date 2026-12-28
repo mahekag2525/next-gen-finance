@@ -73,7 +73,7 @@ def make_pdf(result):
         pdf.set_font("Helvetica", "B", 10)
         pdf.set_text_color(*TEAL)
         pdf.multi_cell(0, 5, plain(f"Chance of being debt-free within {years} year{'s' if years > 1 else ''}, from 1,000 "
-                                   f"possible futures: {chances}. Layoffs and refused visas aren't counted."), new_x="LMARGIN", new_y="NEXT")
+                                   f"possible futures: {chances}. {left_out(result)}"), new_x="LMARGIN", new_y="NEXT")
 
     pdf.ln(3)
     pdf.set_font("Helvetica", "", 8)
@@ -84,6 +84,13 @@ def make_pdf(result):
         "This is an estimate, not tax, visa or financial advice, and all of these change. "
         "Made with Next Gen Finance by Mahek Agarwal."))
     return bytes(pdf.output())
+
+
+def left_out(result):
+    """The same warning the page shows next to every chance."""
+    stays = any(job["visa_until"] and not future["visa"]
+                for job, future in zip(result["jobs"], result["futures"]["jobs"]))
+    return "This assumes you get to stay in the US." if stays else "Layoffs and refused visas aren't counted."
 
 
 def ticket(pdf, job, band, result, money):

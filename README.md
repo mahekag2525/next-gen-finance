@@ -41,7 +41,7 @@ And the thing that helps the most isn't a better visa level. It's a roommate. Th
 - No offer yet? It finds the salary you'd need.
 - Lets you test things, like having to leave after 3 years, starting work late, or the rupee getting weaker
 - Knows the F-1 rules: 1 or 3 years of OPT, and no Social Security or Medicare tax for your first 5 calendar years
-- Changes your rent if you live alone, with a roommate or with family, and warns you if the pay won't cover your bills
+- Changes your rent if you live alone, with a roommate (my estimate, 60% of living alone) or with family, and warns you if the pay won't cover your bills
 - Lets you rate family, career and daily life too, because money isn't everything
 - Counts money you send home every month
 - Saves your plan in your own browser, or gives you a PDF to keep
@@ -138,7 +138,7 @@ So it's an estimate, not tax or visa advice. But it's a better place to start th
 
 - Work out the lottery level from the job title and city, so you don't have to look it up
 - Use the real lottery results once they're out, instead of the government's estimate
-- Add losing your job, and the 90 days you get to find a new one on OPT
+- Add losing your job, and the days you get to find a new one: 90 on OPT, 150 in total with the STEM extension
 - Watch other students use it without me explaining anything, and fix what confuses them
 
 ## License
