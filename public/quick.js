@@ -254,6 +254,8 @@ async function finish() {
       list.append(item);
     });
   }
+  const { futures: tries, jobs: worked } = lastResult ?? {};
+  const note = tries ? leftOut(lastResult, Math.max(worked.findIndex((job) => job.visa_until), 0), true) : "You can change them in the full plan.";
   const open = element("button", "main-button", "See the full plan");
   open.type = "button";
   open.addEventListener("click", () => {
@@ -266,7 +268,7 @@ async function finish() {
   const buttons = element("div", "quick-buttons");
   buttons.append(open, again);
   body.replaceChildren(heading, list,
-    element("p", "under", `We guessed your rent, food and raises. ${leftOut({ visa_until: lastResult?.jobs.some((job) => job.visa_until) })}.`), buttons);
+    element("p", "under", `We guessed your rent, food and raises. ${note}`), buttons);
   markPart(3);
   past.push(QUESTIONS.length); // so Back goes to the last question
   $("#quick-back").hidden = false;

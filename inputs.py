@@ -41,7 +41,8 @@ def number(data, key, label, low, high, default=None):
     value = data.get(key, default)
     # True counts as 1 in Python, and NaN slips past every comparison, so check for both
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        raise BadInput(f"{label} needs a number.")
+        raise BadInput(f"{label} is empty. Type a number to see your answer." if value is None
+                       else f"{label} needs a number.")
     if not low <= value <= high:
         raise BadInput(f"{label} has to be between {readable(low)} and {readable(high)}.")
     return value
@@ -166,6 +167,10 @@ def read_job(conn, data, letter, us_status, with_change):
 
     top = place["max_salary"]
     no_offer = data.get("no_offer") is True
+    salary = data.get("salary")
+    if not no_offer and isinstance(salary, (int, float)) and salary > top:
+        raise BadInput(f"We've only checked the taxes for salaries up to {place['symbol']}{top:,} there. "
+                       f"Lower the salary {where} to see your answer.")
     costs_in = section(data, "costs")
     return Job(
         place=place,

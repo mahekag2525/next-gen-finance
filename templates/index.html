@@ -1,5 +1,5 @@
 {# A word with a small "i". Hover, tap or tab to it and one line explains it. #}
-{%- macro term(word, tip) %}<span class="term" role="button" tabindex="0" data-tip="{{ tip }}">{{ word }}</span>{% endmacro -%}
+{%- macro term(word, tip) %}<span class="term" role="button" tabindex="0" data-tip="{{ tip }}">{% set parts = word.split(" ") %}{{ parts[:-1]|join(" ") }} <span class="last">{{ parts[-1] }}</span></span>{% endmacro -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -83,7 +83,7 @@
       <p class="kicker">If everything goes to plan</p>
       <div class="answer-top">
       <div>
-        <h2 id="headline" aria-live="polite"></h2>
+        <h2 id="headline" aria-live="polite">Working it out…</h2>
         <p id="summary" class="under"></p>
       </div>
       <div id="why" hidden>
@@ -97,7 +97,7 @@
         <div id="chart-now"></div>
         <div id="chart"></div>
         <div class="leave">
-          <label class="check"><input type="checkbox" name="leave" checked> What if I have to leave?</label>
+          <label class="check"><input type="checkbox" name="leave" checked> <span id="leave-label">What if I have to leave?</span></label>
           <span class="leave-parts">Work in <select name="leave_from" aria-label="Job to leave"></select>
           for <select name="leave_years" aria-label="Years before leaving">
             {% for n in range(1, 10) %}<option value="{{ n }}"{% if n == 3 %} selected{% endif %}>{{ n }} year{{ "s" if n > 1 }}</option>{% endfor %}
@@ -138,7 +138,7 @@
         <label>I want to be debt-free in <output></output>
           <input type="range" name="goal_years" min="1" max="15" step="1" value="5" data-unit=" years"></label>
       </div>
-      <p id="late-note" class="note" hidden>In your first year of OPT you can only be without a job for 90 days in total. Past that you could lose your status.</p>
+      <p id="late-note" class="note" hidden>In your first year of OPT you can only be without a job for 90 days in total. With the STEM extension it's 150 days across all 3 years. Past that you could lose your status.</p>
       <p class="buttons"><button type="button" id="reset">Undo these changes</button></p>
     </section>
 
@@ -238,7 +238,7 @@
         <label class="check wide"><input data-job="no_offer" type="checkbox"> I don't have an offer yet, show me the salary I'd need</label>
       </div>
       <fieldset class="living">
-        <legend>I'd live</legend>
+        <legend>{{ term("I'd live", "Rent with a roommate is our estimate: 60% of living alone. Got a real quote? Type it below.") }}</legend>
         <label><input type="radio" data-live="1" checked> alone</label>
         <label><input type="radio" data-live="0.6"> with a roommate</label>
         <label><input type="radio" data-live="0"> with family</label>
