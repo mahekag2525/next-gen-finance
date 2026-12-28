@@ -82,7 +82,7 @@
 
     <section id="futures" class="band" aria-labelledby="futures-title">
       <h2 id="futures-title">Now play it out 1,000 times</h2>
-      <p class="under">The dates on your tickets are for when everything goes to plan. But nobody knows who gets picked in the H-1B visa lottery, where exchange rates go or what raises you'll get. So we change those 1,000 times and count how often it still works out.</p>
+      <p class="under">The dates on your tickets are for when everything goes to plan. Real life won't. So we play your plan out 1,000 times, and each time only three things change: if you're picked in the H-1B visa lottery, how exchange rates move, and how big your raises are. Your loan, rent and starting salary stay the way you typed them.</p>
       <div id="levels" class="row">
         <label hidden><span></span>
           <select name="level_0">
@@ -106,7 +106,7 @@
             <option value="4">level 4, top (61% a year)</option>
           </select></label>
       </div>
-      <p id="levels-note" class="hint">The level isn't just about how much you earn. It depends on your job title and the area you work in. Ask the employer, or look it up in the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
+      <p id="levels-note" class="hint">The H-1B is the visa that lets you keep working in the US after college. There aren't enough, so there's a lottery, and a higher pay level gets a better chance. The level isn't just about how much you earn. It depends on your job title and the area you work in. Ask the employer, or look it up in the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
       <div id="chances"></div>
       <p id="futures-note" class="hint"></p>
     </section>
@@ -121,9 +121,11 @@
         <label>I start work late by <output></output>
           <input type="range" name="late_months" min="0" max="12" step="1" value="0" data-unit=" months"></label>
         <label>My loan's interest goes up by <output></output>
-          <input type="range" name="rate_up" min="0" max="4" step="0.5" value="0" data-unit="%"></label>
+          <input type="range" name="rate_up" min="0" max="4" step="0.5" value="0" data-unit="%" aria-describedby="rate-help">
+          <small id="rate-help">Some banks can raise your rate later. If yours is fixed, leave this at 0.</small></label>
         <label>My salary is different by <output></output>
-          <input type="range" name="salary_pct" min="-30" max="30" step="5" value="0" data-unit="%" data-sign></label>
+          <input type="range" name="salary_pct" min="-30" max="30" step="5" value="0" data-unit="%" data-sign aria-describedby="salary-help">
+          <small id="salary-help">Not sure what you'll be offered? Try 10% less and see if it still works.</small></label>
         <label><span id="currency-label">The loan's currency gets weaker by</span> <output></output>
           <input type="range" name="currency_pct" min="-20" max="20" step="2" value="0" data-unit="%" data-sign></label>
         <label>I want to be debt-free in <output></output>
