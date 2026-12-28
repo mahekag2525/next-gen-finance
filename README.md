@@ -16,7 +16,7 @@ So I built something that does. You put in your loan and up to 3 jobs, in any co
 
 This started as a class project. We were a team of 5, and our first ideas were a loan payoff plan and a first-job budget. Then we talked to 75 students, and it was never just about loans. 15 of the 54 who had one didn't even know their monthly payment. And a lot of the people with no loans still couldn't tell how much of a salary they'd actually keep. One senior told us, "I can compare salaries, but I can't really compare what my life would look like."
 
-So I built this around that.
+The interviews were the team's work. This app is my own: I planned it, built it with AI coding tools, and tested it. I built it around what those students told us.
 
 I also had my own version of the question. I'm an international student, and everyone talks about getting the job in the US. Nobody really talks about the part after. Does it actually pay off the loan faster than a job back home, or does it just sound better?
 
