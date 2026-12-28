@@ -337,9 +337,10 @@ header button#quick-start:hover { background: #fff; border-color: #fff; }
 
 /* Words that explain themselves. The little "i" is only for the eyes, so screen readers skip it. */
 .term { cursor: help; }
-.term::after { content: "i"; content: "i" / ""; display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; margin-left: .35em; border: 1.5px solid currentColor; border-radius: 50%; font: 700 .72em/1 var(--font); vertical-align: .12em; opacity: .75; }
-.term:hover::after, .term:focus::after { opacity: 1; background: var(--marigold); border-color: var(--marigold); color: var(--teal); }
-.stub .term:is(:hover, :focus)::after { background: var(--paper); border-color: var(--paper); }
+.last { white-space: nowrap; }
+.last::after { content: "i"; content: "i" / ""; display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; margin-left: .35em; border: 1.5px solid currentColor; border-radius: 50%; font: 700 .72em/1 var(--font); vertical-align: .12em; opacity: .75; }
+.term:hover .last::after, .term:focus .last::after { opacity: 1; background: var(--marigold); border-color: var(--marigold); color: var(--teal); }
+.stub .term:is(:hover, :focus) .last::after { background: var(--paper); border-color: var(--paper); }
 .term:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 :is(header, .band) .term:focus-visible { outline-color: var(--marigold); }
 #tip { position: fixed; z-index: 5; max-width: min(300px, calc(100vw - 24px)); padding: 11px 15px; background: var(--ink); border-left: 5px solid var(--marigold); color: #fff; font-size: 1rem; line-height: 1.35; pointer-events: none; }
@@ -399,3 +400,15 @@ body { counter-reset: step; }
 /* Example numbers, until you type yours */
 #form input.example { color: #647876; font-weight: 400 !important; }
 #example-tag { padding: 4px 10px; border: 2px solid var(--marigold); font: 700 .95rem/1.2 var(--font); color: var(--ink); }
+
+/* An empty box that needs a number */
+#form input[aria-invalid=true] { border: 3px solid var(--marigold); background: #fff6e2; }
+.main input[aria-invalid=true] { border-color: var(--burgundy); }
+
+/* Three jobs leave less room, so the good, middle and bad dates go under each other. */
+.chance { container-type: inline-size; }
+@container (max-width: 330px) {
+  .cases { grid-template-columns: 1fr; gap: 0; background: none; border-top: 1px solid rgb(255 255 255 / .3); }
+  .cases div { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; padding: 8px 0 !important; border-bottom: 1px solid rgb(255 255 255 / .3); }
+  .cases .meaning { display: none; }
+}

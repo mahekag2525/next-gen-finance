@@ -30,7 +30,10 @@ function option(value, text) {
 
 // A word that explains itself when you hover, tap or tab to it
 function term(text, tip) {
-  const node = element("span", "term", text);
+  const node = element("span", "term");
+  const words = text.split(" ");
+  const last = words.pop(); // the little "i" sticks to the last word
+  node.append(words.join(" "), " ", element("span", "last", last));
   node.dataset.tip = tip;
   node.tabIndex = 0;
   node.setAttribute("role", "button");
@@ -241,7 +244,8 @@ function buildMatters(count) {
 function labelLeave() {
   const count = $$(".ticket").length;
   const names = jobNames();
-  for (const [name, fallback] of [["leave_from", 0], ["leave_to", 1]]) {
+  const abroad = names.findIndex((_, i) => i > 0 && !inUS(i));
+  for (const [name, fallback] of [["leave_from", 0], ["leave_to", abroad > 0 ? abroad : 1]]) {
     const before = Number(field[name].value || Math.min(fallback, count - 1));
     field[name].replaceChildren(...names.map((text, i) => option(i, text)));
     field[name].value = before < count ? before : Math.min(fallback, count - 1);
@@ -264,7 +268,8 @@ function refresh() {
     const noOffer = jobInput(box, "no_offer").checked;
     $(".salary", box).hidden = noOffer;
     const city = cityOf(box);
-    $(".airport", box).textContent = city ? city.airport : placeName(box).replace(/[^\p{L}]/gu, "").slice(0, 3).toUpperCase();
+    const named = jobInput(box, "country").value !== "other" || jobInput(box, "name").value.trim();
+    $(".airport", box).textContent = city ? city.airport : !named ? "???" : placeName(box).replace(/[^\p{L}]/gu, "").slice(0, 3).toUpperCase();
   }
   for (const box of $$(".loan")) {
     $("[data-loan=study_years]", box).closest("label").hidden = $("[data-loan=builds]", box).value === "no";
@@ -274,6 +279,13 @@ function refresh() {
   const names = jobNames();
   for (const select of [field.leave_from, field.leave_to]) [...select.options].forEach((o, i) => { o.textContent = names[i]; });
   $(".leave-parts").hidden = !field.leave.checked;
+  const switching = boxes.length > 1 && isSwitch(Number(field.leave_from.value), Number(field.leave_to.value));
+  $("#leave-label").textContent = switching ? "What if I switch jobs?" : "What if I have to leave?";
+  // Show which box is empty, not only the message at the top
+  for (const input of $$("input[type=number]")) {
+    if (input.value === "" && !input.closest("[hidden]")) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
 
   const us = boxes.some((box) => jobInput(box, "country").value === "US");
   for (const node of $$(".us-only")) node.hidden = !us;
@@ -412,7 +424,7 @@ function showTickets(result) {
                   job.needed ? money(job.needed, job.symbol) : "None is enough", "The lowest salary that pays off the loan by then."]);
     }
     const chance = result.futures?.jobs[i].by_year[goal_years - 1];
-    if (chance !== undefined) facts.push([`Chance of ${goal_years} year${goal_years > 1 ? "s" : ""} or less`, percent(chance), "How often it worked out in 1,000 tries. Layoffs and refused visas aren't counted."]);
+    if (chance !== undefined) facts.push([`Free within ${goal_years} year${goal_years > 1 ? "s" : ""}`, percent(chance), `How often it worked out in 1,000 tries. ${leftOut(result, i, true)}`]);
     if (job.visa_until) facts.push(["Work permit ends about", monthYear(job.visa_until), "This is OPT, the time a student visa gives you to work after college."]);
     $("dl", box).replaceChildren(...facts.flatMap(([name, value, tip]) => {
       const title = element("dt");
@@ -476,7 +488,16 @@ function showHeadline(result, names) {
 }
 
 // What the 1,000 tries leave out. It goes next to every percentage, so nobody reads it as the whole story.
-const leftOut = (job) => (job.visa_until ? "Not counting layoffs or refused visas" : "Not counting layoffs");
+// With no job outside the US there's nowhere to go if you lose the lottery, so those tries assume you stay.
+function leftOut({ jobs, futures }, i, short) {
+  if (!jobs[i].visa_until) return "Not counting layoffs.";
+  if (!futures.jobs[i].visa) return short ? "Assumes you get to stay in the US." : "This assumes you get to stay in the US. Add a job in another country to see what happens if you can't.";
+  return "Not counting layoffs or refused visas.";
+}
+
+// Going from one US job to another isn't leaving, it's switching.
+const inUS = (i) => jobInput($$(".ticket")[i], "country").value === "US";
+const isSwitch = (from, to) => inUS(from) && inUS(to);
 
 // The four things to know about the job that wins
 function showFacts(result, names) {
@@ -490,11 +511,11 @@ function showFacts(result, names) {
   ];
   if (futures) {
     facts.push(["When things change", percent(futures.jobs[best].by_year[goal_years - 1]),
-      `of 1,000 tries got there in ${goal_years} year${goal_years > 1 ? "s" : ""}. ${leftOut(job)}.`]);
+      `of 1,000 tries got there in ${goal_years} year${goal_years > 1 ? "s" : ""}. ${leftOut(result, best, true)}`]);
   }
   if (leave && leave.from === best) {
-    facts.push([`If you leave after ${leave.years} year${leave.years > 1 ? "s" : ""}`,
-      !has_debt ? money(leave.worth[5], show.symbol) : leave.date ? monthYear(leave.date) : "Not this way", `then work in ${names[leave.to]}`]);
+    facts.push([isSwitch(leave.from, leave.to) ? "If you switch jobs" : "If you have to leave",
+      !has_debt ? money(leave.worth[5], show.symbol) : leave.date ? monthYear(leave.date) : "Not this way", `after ${leave.years} year${leave.years > 1 ? "s" : ""}, then work in ${names[leave.to]}`]);
   }
   $("#facts").replaceChildren(...facts.map(([title, value, note]) => {
     const box = element("div");
@@ -521,7 +542,7 @@ function showWhy(result, names) {
   const tax = (a.gross - a.take_home) - (b.gross - b.take_home);
   const lines = [
     `In your first year, ${names[best]} leaves you ${more(left)} a month than ${names[next]}, after tax and bills.`,
-    `The pay is ${more(pay)} a month. You also pay ${more(tax)} in tax and ${more(living(a) - living(b))} to live there.`,
+    `The pay is ${Math.abs(pay) < 1 ? "the same" : `${more(pay)} a month`}. You also pay ${more(tax)} in tax and ${more(living(a) - living(b))} to live there.`,
   ];
   if (a.costs.sent_home || b.costs.sent_home) {
     const sent = [[a, best], [b, next]].filter(([month]) => month.costs.sent_home)
@@ -588,7 +609,7 @@ function followYear(chart, lines, { x, y, top, bottom, width, start, show, has_d
       return has_debt ? `${size} ${worth < 0 ? "in debt" : "saved"}` : `${worth < 0 ? "-" : ""}${size}`;
     });
     $("#chart-now").replaceChildren(element("b", "", start + chartYear), ...lines.map((line, i) => {
-      const item = element("span", line.key === "leaving" ? "" : "dot", line.key === "leaving" ? "If you leave: " : `${line.name}: `);
+      const item = element("span", line.key === "leaving" ? "" : "dot", line.key === "leaving" ? `${line.label}: ` : `${line.name}: `);
       if (line.key !== "leaving") item.style.setProperty("--key", COLORS[line.key.at(-1)]);
       item.append(element("strong", "", words[i]));
       return item;
@@ -622,7 +643,7 @@ function showChart(result, names) {
   $("#chart-title").textContent = has_debt ? "What you have minus what you owe. The circle is when you're debt-free." : "What you've saved";
 
   const lines = [
-    ...(leave ? [{ key: "leaving", name: `${names[leave.from]}, then ${names[leave.to]}`, ...leave }] : []),
+    ...(leave ? [{ key: "leaving", label: isSwitch(leave.from, leave.to) ? "If you switch" : "If you leave", name: `${names[leave.from]}, then ${names[leave.to]}`, ...leave }] : []),
     ...jobs.map((job, i) => ({ key: `job-${i}`, name: names[i], ...job })),
   ];
   const all = [0, ...lines.flatMap((l) => l.worth)];
@@ -671,7 +692,7 @@ function showChart(result, names) {
     parts.push(legend);
   } else {
     // Names go at the end of each line. Push them apart if they would overlap.
-    const ends = lines.map((line) => ({ name: line.key === "leaving" ? "If you leave" : line.name, at: y(line.worth[10]) })).sort((p, q) => p.at - q.at);
+    const ends = lines.map((line) => ({ name: line.key === "leaving" ? line.label : line.name, at: y(line.worth[10]) })).sort((p, q) => p.at - q.at);
     ends.forEach((end, i) => { if (i) end.at = Math.max(end.at, ends[i - 1].at + 20); });
     const over = ends.at(-1).at - (height - edge.bottom);
     if (over > 0) ends.forEach((end) => { end.at -= over; });
@@ -745,7 +766,7 @@ function showFutures(result, names) {
     const dots = element("canvas");
     dots.setAttribute("role", "img");
     dots.setAttribute("aria-label", `${Math.round(share * futures.count)} of ${futures.count} dots are filled in`);
-    box.append(element("h3", "", names[i]), big, dots, element("p", "left-out", `${leftOut(result.jobs[i])}.`));
+    box.append(element("h3", "", names[i]), big, dots, element("p", "left-out", leftOut(result, i)));
 
     // Good and bad are the 100th and 900th of the 1,000, so one very lucky future doesn't decide them.
     const cases = element("dl", "cases");
@@ -854,15 +875,15 @@ function showMonths(result, names) {
   const { jobs, show } = result;
   const months = jobs.map((job) => job.month);
   showBars(months, show, names);
-  const row = (name, pick, className) => tableRow(name, months.map((m) => money(pick(m), show.symbol)), className);
+  const row = (name, pick, className) => tableRow(name, months.map((m) => (pick(m) === undefined ? "–" : money(pick(m), show.symbol))), className);
   // Places have different taxes, so line them up by name.
   const taxNames = [...new Set(months.flatMap((m) => m.taxes.map(([name]) => name)))];
-  const taxOf = (month, name) => month.taxes.find(([n]) => n === name)?.[1] ?? 0;
+  const taxOf = (month, name) => month.taxes.find(([n]) => n === name)?.[1];
   const body = element("tbody");
   body.append(
     row("Pay", (m) => m.gross, "strong"),
     row("Tax", (m) => m.take_home - m.gross),
-    ...(taxNames.length > 1 ? taxNames.map((name) => row(name, (m) => -taxOf(m, name), "minor")) : []),
+    ...(taxNames.length > 1 ? taxNames.map((name) => row(name, (m) => (taxOf(m, name) === undefined ? undefined : -taxOf(m, name)), "minor")) : []),
     ...Object.entries(COSTS).filter(([key]) => key !== "sent_home" || months.some((m) => m.costs.sent_home))
       .map(([key, name]) => row(name, (m) => -m.costs[key])),
     row("Left for the loan and you", (m) => m.left, "strong"),
