@@ -25,7 +25,7 @@
     <p class="brand">Next Gen Finance</p>
     <h1>Which job gets you <span class="together">debt-free</span> first?</h1>
     <p class="intro">You have a student loan and a few places you could work. Put them in and see where you'd be free of it soonest, after tax, rent and food.</p>
-    <p class="buttons"><button type="button" id="quick-start">Not sure? Answer a few quick questions</button></p>
+    <p class="buttons"><button type="button" id="quick-start">Not sure? Answer a few questions</button></p>
     <p class="starter-note">Grey numbers are examples, so type yours over them. We never keep what you type.</p>
 
     <h2 class="step">Your loan</h2>
@@ -62,10 +62,10 @@
     <div id="levels" class="row">
       {% for n in range(3) %}<label hidden><span></span>
         <select name="level_{{ n }}">
-          <option value="1">level 1, first job (15% chance a year)</option>
-          <option value="2">level 2, qualified (31% chance a year)</option>
-          <option value="3">level 3, experienced (46% chance a year)</option>
-          <option value="4">level 4, top (61% chance a year)</option>
+          <option value="1">level 1, first job (15% a year)</option>
+          <option value="2">level 2, qualified (31% a year)</option>
+          <option value="3">level 3, experienced (46% a year)</option>
+          <option value="4">level 4, top (61% a year)</option>
           <option value="0">my employer won't sponsor me</option>
         </select></label>
       {% endfor %}
@@ -81,16 +81,12 @@
     <section class="result">
       <p class="step">Your results <span id="example-tag">Example</span></p>
       <p class="kicker">If everything goes to plan</p>
-      <div class="answer-top">
-      <div>
-        <h2 id="headline" aria-live="polite">Working it out…</h2>
-        <p id="summary" class="under"></p>
-      </div>
+      <h2 id="headline" aria-live="polite">Working it out…</h2>
+      <dl id="facts"></dl>
+      <p id="summary" class="under"></p>
       <div id="why" hidden>
         <h3></h3>
         <ul></ul>
-      </div>
-      <dl id="facts"></dl>
       </div>
       <figure>
         <figcaption id="chart-title"></figcaption>
@@ -105,7 +101,8 @@
         </div>
         <p id="leave-result"></p>
       </figure>
-      <div class="scroll"><table id="years"></table></div>
+      <details class="numbers"><summary>See it as numbers</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="Savings by year"><table id="years"></table></div></details>
     </section>
 
     <section id="futures" class="band" aria-labelledby="futures-title">
@@ -113,6 +110,7 @@
       <h2 id="futures-title">Now play it out 1,000 times</h2>
       <p class="under">Only these change each time:</p>
       <ul class="changes"><li>{{ term("Visa lottery", "A draw for the H-1B work visa. Higher pay levels get picked more. Being picked isn't a visa yet.") }}</li><li>{{ term("Exchange rates", "What your pay is worth in the loan's currency. It keeps moving.") }}</li><li>{{ term("Your raises", "Some years you get a bigger raise, some years a smaller one.") }}</li></ul>
+      <p class="key">Each dot is one try. Yellow ones made you debt-free in time.</p>
       <div id="chances"></div>
       <details>
         <summary>How sure is this?</summary>
@@ -146,14 +144,16 @@
       <h2>Where a month's pay goes</h2>
       <p class="under">An average month in your first year. A longer bar means more pay.</p>
       <div id="bars"></div>
-      <div class="scroll"><table id="months"></table></div>
+      <details class="numbers"><summary>See every tax and bill</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="A month of pay"><table id="months"></table></div></details>
     </section>
 
     <section>
       <h2>Money isn't everything</h2>
       <p class="under">Rate what matters to you. This never changes your debt-free date.</p>
-      <div id="matters"></div>
-      <p id="score" aria-live="polite"></p>
+      <details class="numbers"><summary>Rate your jobs</summary>
+        <div id="matters"></div>
+        <p id="score" aria-live="polite"></p></details>
     </section>
 
     <section>
@@ -279,7 +279,8 @@
       <span class="after"></span>
       <span class="change"></span>
       <span class="warn"></span>
-      <dl></dl>
+      <dl class="main-facts"></dl>
+      <details><summary>More numbers</summary><dl class="more-facts"></dl></details>
       <span class="barcode" aria-hidden="true"></span>
     </div>
   </article>
