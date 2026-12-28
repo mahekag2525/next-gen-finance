@@ -224,7 +224,7 @@ section > .buttons { margin-top: 24px; }
 
 #matters { display: grid; grid-template-columns: 1.2fr repeat(var(--columns), 1fr); gap: 14px 30px; align-items: center; margin-top: 24px; }
 .slide { display: grid; grid-template-columns: 1fr 1.2ch; gap: 10px; align-items: center; }
-#score { max-width: 40ch; margin: 28px 0 0; font: 700 1.9rem/1.15 var(--times); color: var(--burgundy); }
+#score { max-width: 40ch; margin: 28px 0 0; font-weight: 700; font-size: 1.15rem; }
 
 .notes { margin: 84px 0 0; padding: 40px 0 72px; border-top: 3px dashed var(--line); color: var(--quiet); }
 .notes h2 { font-size: 1.9rem; }
@@ -300,7 +300,6 @@ footer a { color: var(--marigold); }
 .cases .meaning { font-weight: 350; font-size: .9rem; color: #f4dfe3; }
 #futures summary, .f1-only summary { color: #f4dfe3; }
 #futures details { margin-top: 12px; }
-#futures .left-out { margin-top: 28px; }
 .f1-only p { margin: 8px 0 0; }
 .notes summary { font-weight: 700; color: var(--ink); }
 .sliders small { grid-column: 1 / -1; font-size: .95rem; line-height: 1.3; color: var(--quiet); }
@@ -314,8 +313,10 @@ header button#quick-start:hover { background: #fff; border-color: #fff; }
 .quick-top { display: flex; min-height: 34px; }
 #quick-back { margin-left: -8px; }
 #quick-close { margin-right: -8px; }
-.quick-track { height: 6px; margin: 6px 0 30px; background: var(--mist); }
-.quick-track i { display: block; width: 0; height: 100%; background: var(--burgundy); transition: width .25s; }
+#quick-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 28px; padding: 0; list-style: none; font-size: .95rem; color: var(--quiet); }
+#quick-steps li { padding-top: 7px; border-top: 6px solid var(--hair); }
+#quick-steps .on { border-color: var(--burgundy); }
+#quick-steps [aria-current] { font-weight: 700; color: var(--burgundy); }
 #quick-body { display: flex; flex-direction: column; min-height: 270px; }
 #quick h2 { font-size: clamp(2rem, 7vw, 2.7rem); color: var(--burgundy); }
 #quick h2:focus { outline: none; }
@@ -333,7 +334,6 @@ header button#quick-start:hover { background: #fff; border-color: #fff; }
 .quick-dates span { color: var(--quiet); }
 .quick-dates + .under { margin-bottom: 22px; }
 @media (max-width: 620px) { #quick { padding: 14px 20px 24px; } .quick-buttons button { flex: 1 1 100%; } }
-@media (prefers-reduced-motion: reduce) { .quick-track i { transition: none; } }
 
 /* Words that explain themselves. The little "i" is only for the eyes, so screen readers skip it. */
 .term { cursor: help; }
@@ -358,3 +358,44 @@ header button#quick-start:hover { background: #fff; border-color: #fff; }
 #chart-now span:not(.dot) { order: 1; }
 #chart-now strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 620px) { #chart-now { display: grid; gap: 2px; } }
+
+/* 1 loan, 2 jobs, 3 you, 4 results. Hidden steps don't get a number. */
+body { counter-reset: step; }
+.step { display: flex; align-items: center; gap: 12px; counter-increment: step; margin: 34px 0 14px; font: 700 1.7rem/1.1 var(--times); color: #fff; }
+.step::before { content: counter(step); display: grid; place-items: center; width: 1.5em; height: 1.5em; flex: none; background: var(--marigold); color: var(--teal); font: 700 1.1rem var(--font); }
+.band .step { color: #fff; }
+.top > .step:first-of-type { margin-top: 0; }
+.result .step { margin: 0 0 22px; color: var(--teal); }
+#loans .loan:only-child legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.step + .panel { margin-top: 0; }
+.kicker { margin: 0 0 10px; font-weight: 700; color: var(--quiet); }
+.band .kicker { color: #f4dfe3; }
+
+/* Extra buttons stay quiet */
+:is(header, .band) button.quiet { min-height: 44px; padding: 4px 0; border: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+:is(header, .band) button.quiet:hover { background: none; color: #fff; }
+
+/* The four things to know */
+#facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2px; margin: 14px 0 0; grid-column: 1 / -1; }
+@media (max-width: 860px) { #why { order: 1; } }
+#facts div { padding: 20px 22px; background: var(--mist); }
+#facts div:first-child { background: var(--marigold); }
+#facts dt { font-weight: 700; }
+#facts dd { margin: 0; line-height: 1.3; color: var(--quiet); }
+#facts div:first-child dd { color: var(--ink); }
+#facts .big { margin: 4px 0 6px; font: 700 2.5rem/1 var(--times); letter-spacing: -.02em; color: var(--burgundy); }
+#facts div:first-child .big { color: var(--burgundy); }
+
+.panel #levels { flex-basis: 100%; margin: 0; }
+.panel #levels label { flex: 0 1 340px; color: var(--pale); }
+.panel details { flex-basis: 100%; }
+.panel summary { color: var(--pale) !important; }
+#levels-note { max-width: none; }
+.panel .hint { max-width: 72ch; }
+.chance .left-out { margin-top: 10px; font-size: .95rem; color: #f4dfe3; }
+#bars b span { display: block; font: 700 1.5rem/1.1 var(--times); color: var(--burgundy); }
+@media (max-width: 620px) { #facts { grid-template-columns: 1fr 1fr; } #facts div { padding: 14px; } #facts .big { font-size: 1.9rem; } #quick-steps { font-size: .85rem; } }
+
+/* Example numbers, until you type yours */
+#form input.example { color: #647876; font-weight: 400 !important; }
+#example-tag { padding: 4px 10px; border: 2px solid var(--marigold); font: 700 .95rem/1.2 var(--font); color: var(--ink); }

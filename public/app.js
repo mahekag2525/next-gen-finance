@@ -37,6 +37,10 @@ function term(text, tip) {
   return node;
 }
 
+// Numbers we filled in stay grey until you type your own.
+const isExample = (input) => input.classList.contains("example");
+const markExample = (...inputs) => inputs.forEach((input) => input.classList.add("example"));
+
 function money(amount, symbol) {
   const rounded = Math.round(amount);
   // India groups digits as 20,00,000
@@ -84,6 +88,9 @@ function addLoan(start = {}) {
   for (const [name, value] of Object.entries({ country: "US", borrowed: 10000, rate_pct: 6, ...start })) {
     $(`[data-loan=${name}]`, box).value = value;
   }
+  const amount = $("[data-loan=borrowed]", box);
+  amount.dataset.usd = amount.value / countries.find((c) => c.code === $("[data-loan=country]", box).value).per_usd;
+  markExample(amount, $("[data-loan=rate_pct]", box), $("[name=finish_year]", box));
   $("#loans").append(box);
   labelLoans();
 }
@@ -122,7 +129,7 @@ function labelJobs() {
     $(".remove", box).setAttribute("aria-label", `Remove job ${"ABC"[i]}`);
   });
   $("#add-job").hidden = boxes.length >= 3;
-  $("#add-job").textContent = boxes.length === 1 ? "Add another job" : "Add a third job";
+  $("#add-job").textContent = boxes.length === 1 ? "+ Add another job" : "+ Add a third job";
   buildMatters(boxes.length);
   labelLeave();
 }
@@ -160,6 +167,7 @@ function countryChanged(box, cityId) {
   if (cityId) jobInput(box, "city").value = cityId;
   // Start from numbers in the new currency, so the boxes never hold another country's money.
   jobInput(box, "salary").value = country ? country.typical : 4000000;
+  markExample(jobInput(box, "salary"));
   for (const name of ["signing_bonus", "yearly_bonus", "moving"]) jobInput(box, name).value = 0;
   $("[data-cost=sent_home]", box).value = 0;
   cityChanged(box);
@@ -261,6 +269,8 @@ function refresh() {
   for (const box of $$(".loan")) {
     $("[data-loan=study_years]", box).closest("label").hidden = $("[data-loan=builds]", box).value === "no";
   }
+  // It's still our example until the loan and every salary are yours.
+  $("#example-tag").hidden = ![...$$("[data-loan=borrowed]"), ...$$(".salary:not([hidden]) input")].some(isExample);
   const names = jobNames();
   for (const select of [field.leave_from, field.leave_to]) [...select.options].forEach((o, i) => { o.textContent = names[i]; });
   $(".leave-parts").hidden = !field.leave.checked;
@@ -402,7 +412,7 @@ function showTickets(result) {
                   job.needed ? money(job.needed, job.symbol) : "None is enough", "The lowest salary that pays off the loan by then."]);
     }
     const chance = result.futures?.jobs[i].by_year[goal_years - 1];
-    if (chance !== undefined) facts.push([`Chance of ${goal_years} year${goal_years > 1 ? "s" : ""} or less`, percent(chance), "How often it worked when we played it out 1,000 times."]);
+    if (chance !== undefined) facts.push([`Chance of ${goal_years} year${goal_years > 1 ? "s" : ""} or less`, percent(chance), "How often it worked out in 1,000 tries. Layoffs and refused visas aren't counted."]);
     if (job.visa_until) facts.push(["Work permit ends about", monthYear(job.visa_until), "This is OPT, the time a student visa gives you to work after college."]);
     $("dl", box).replaceChildren(...facts.flatMap(([name, value, tip]) => {
       const title = element("dt");
@@ -463,6 +473,34 @@ function showHeadline(result, names) {
   const [before, after] = headline.textContent.split("debt-free");
   if (after !== undefined) headline.replaceChildren(before, element("span", "together", "debt-free"), after);
   summary.append(" Show money in ", currencyPicker());
+}
+
+// What the 1,000 tries leave out. It goes next to every percentage, so nobody reads it as the whole story.
+const leftOut = (job) => (job.visa_until ? "Not counting layoffs or refused visas" : "Not counting layoffs");
+
+// The four things to know about the job that wins
+function showFacts(result, names) {
+  const { jobs, show, has_debt, futures, leave, goal_years } = result;
+  const best = Math.max(winnerOf(result), 0);
+  const job = jobs[best];
+  const facts = [
+    has_debt ? ["Debt-free", job.date ? monthYear(job.date) : "Not this way", `${names[best]}, if it goes to plan`]
+      : ["Saved after 5 years", money(job.worth[5], show.symbol), names[best]],
+    ["Left every month", money(job.month.left, show.symbol), has_debt ? "After tax and bills, before the loan" : "After tax and bills"],
+  ];
+  if (futures) {
+    facts.push(["When things change", percent(futures.jobs[best].by_year[goal_years - 1]),
+      `of 1,000 tries got there in ${goal_years} year${goal_years > 1 ? "s" : ""}. ${leftOut(job)}.`]);
+  }
+  if (leave && leave.from === best) {
+    facts.push([`If you leave after ${leave.years} year${leave.years > 1 ? "s" : ""}`,
+      !has_debt ? money(leave.worth[5], show.symbol) : leave.date ? monthYear(leave.date) : "Not this way", `then work in ${names[leave.to]}`]);
+  }
+  $("#facts").replaceChildren(...facts.map(([title, value, note]) => {
+    const box = element("div");
+    box.append(element("dt", "", title), element("dd", "big", value), element("dd", "", note));
+    return box;
+  }));
 }
 
 // Says in words why the best job won, against the one right behind it.
@@ -703,11 +741,11 @@ function showFutures(result, names) {
     const share = job.by_year[goal_years - 1];
     const box = element("div", "chance");
     const big = element("p", "percent-big");
-    big.append(element("b", "", percent(share)), element("span", "", `chance of being debt-free in ${goal_years} year${goal_years > 1 ? "s" : ""}`));
+    big.append(element("b", "", percent(share)), element("span", "", `of the 1,000 tries got you debt-free in ${goal_years} year${goal_years > 1 ? "s" : ""}`));
     const dots = element("canvas");
     dots.setAttribute("role", "img");
     dots.setAttribute("aria-label", `${Math.round(share * futures.count)} of ${futures.count} dots are filled in`);
-    box.append(element("h3", "", names[i]), big, dots);
+    box.append(element("h3", "", names[i]), big, dots, element("p", "left-out", `${leftOut(result.jobs[i])}.`));
 
     // Good and bad are the 100th and 900th of the 1,000, so one very lucky future doesn't decide them.
     const cases = element("dl", "cases");
@@ -806,7 +844,9 @@ function showBars(months, show, names) {
       piece.style.width = `${share * 100}%`;
       bar.append(piece);
     }
-    return [element("b", "", names[i]), bar];
+    const name = element("b", "", names[i]);
+    name.append(element("span", months[i].left < 0 ? "short" : "", `${money(Math.abs(months[i].left), show.symbol)} ${months[i].left < 0 ? "short" : "left"}`));
+    return [name, bar];
   }));
 }
 
@@ -854,6 +894,7 @@ function show(result) {
   const names = jobNames();
   showTickets(result);
   showHeadline(result, names);
+  showFacts(result, names);
   showWhy(result, names);
   showPeek(result, names);
   showChart(result, names);
@@ -913,6 +954,12 @@ function updateSoon() {
 
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("input", (event) => {
+  event.target.classList.remove("example");
+  const loan = event.target.dataset.loan === "country" && $("[data-loan=borrowed]", event.target.closest(".loan"));
+  if (loan && isExample(loan)) { // keep the example about the same size in the new currency
+    const { per_usd } = countries.find((c) => c.code === event.target.value);
+    loan.value = Number((loan.dataset.usd * per_usd).toPrecision(1));
+  }
   const box = event.target.closest(".ticket");
   if (event.target.dataset.job === "country") countryChanged(box);
   if (event.target.dataset.job === "city") cityChanged(box);
@@ -922,6 +969,10 @@ form.addEventListener("input", (event) => {
   if (event.target.name === "leave_from" && field.leave_from.value === field.leave_to.value) labelLeave();
   updateSoon();
 });
+// Tap an example and it's selected, so typing replaces it.
+for (const name of ["focusin", "click"]) {
+  form.addEventListener(name, (event) => { if (isExample(event.target)) event.target.select(); });
+}
 form.addEventListener("click", (event) => {
   if (!event.target.matches(".ticket .remove, .loan .remove")) return;
   const ticket = event.target.closest(".ticket");
@@ -973,15 +1024,17 @@ function savePlan() {
     loans: $$(".loan").length,
     jobs: $$(".ticket").map((box) => ({ country: jobInput(box, "country").value, city: jobInput(box, "city").value })),
     picked, answers: Object.fromEntries(answers),
+    examples: everyBox().filter(([, input]) => isExample(input)).map(([name]) => name),
   }));
 }
 
-function openPlan({ loans, jobs, picked: currency, answers }) {
+function openPlan({ loans, jobs, picked: currency, answers, examples = [] }) {
   $("#loans").replaceChildren();
   $("#tickets").replaceChildren();
   for (let i = 0; i < loans; i++) addLoan();
   jobs.forEach(addJob); // fills in the cities, so the answers below have something to pick from
   for (const [name, input] of everyBox()) {
+    input.classList.toggle("example", examples.includes(name));
     if (!(name in answers)) continue; // a box I added after they saved
     if (usesTick(input)) input.checked = answers[name];
     else input.value = answers[name];
