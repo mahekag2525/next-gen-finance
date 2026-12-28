@@ -97,7 +97,8 @@ def test_it_warns_you_when_the_pay_does_not_cover_the_bills(page):
 def test_an_empty_box_gives_a_clear_message_and_you_can_recover(page):
     loan = page.locator("[data-loan=borrowed]")
     loan.fill("")
-    expect(page.locator("#error")).to_contain_text("needs a number")
+    expect(page.locator("#error")).to_contain_text("is empty")
+    expect(loan).to_have_attribute("aria-invalid", "true")
     loan.fill("3000000")
     expect(page.locator("#error")).to_be_hidden()
 
@@ -242,6 +243,7 @@ def test_words_explain_themselves(page):
 def test_you_can_slide_across_the_chart(page):
     now = page.locator("#chart-now")
     expect(now).to_contain_text("2034")
+    expect(now).to_contain_text("If you leave: $30.3k saved")
     before = now.inner_text()
     page.locator("#chart svg").hover(position={"x": 90, "y": 100})
     expect(now).to_contain_text("2029")
@@ -257,7 +259,7 @@ def test_the_main_facts_come_first(page):
     expect(facts.locator("div")).to_have_count(4)
     expect(facts).to_contain_text(ticket(page, 0).locator(".date").inner_text())
     expect(facts).to_contain_text("Not counting layoffs or refused visas")
-    expect(facts).to_contain_text("If you leave after 3 years")
+    expect(facts).to_contain_text("If you have to leave")
     page.locator("[name=leave]").uncheck()
     expect(facts.locator("div")).to_have_count(3)
     page.locator("[data-loan=borrowed]").fill("0")
@@ -291,6 +293,24 @@ def test_examples_stay_grey_until_you_type_yours(page):
     expect(page.locator("[data-loan=rate_pct]")).to_have_class(grey)
     ticket(page, 0).locator("[data-job=country]").select_option("DE")
     expect(page.locator("#example-tag")).to_be_visible()
+
+
+def test_with_only_us_jobs_it_says_it_assumes_you_stay(page):
+    ticket(page, 1).locator("[data-job=country]").select_option("US")
+    ticket(page, 1).locator("[data-job=city]").select_option("new-york")
+    expect(page.locator("#facts")).to_contain_text("Assumes you get to stay in the US")
+    expect(page.locator("#chances")).to_contain_text("This assumes you get to stay in the US")
+    expect(page.locator("#chart .end", has_text="If you switch")).to_be_visible()
+    expect(page.locator("#facts")).to_contain_text("If you switch jobs")
+    expect(page.locator("#leave-label")).to_have_text("What if I switch jobs?")
+    expect(page.locator("#why")).to_contain_text("The pay is the same.")
+    page.locator("#add-job").click()  # London
+    expect(page.locator("#chances")).not_to_contain_text("assumes you get to stay")
+
+
+def test_a_salary_we_have_not_checked_says_why(page):
+    ticket(page, 0).locator("[data-job=salary]").fill("300000")
+    expect(page.locator("#error")).to_contain_text("up to $220,000")
 
 
 def test_download(page):
