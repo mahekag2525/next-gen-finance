@@ -1,3 +1,5 @@
+{# A word with a small "i". Hover, tap or tab to it and one line explains it. #}
+{%- macro term(word, tip) %}<span class="term" role="button" tabindex="0" data-tip="{{ tip }}">{{ word }}</span>{% endmacro -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -23,7 +25,8 @@
     <p class="brand">Next Gen Finance</p>
     <h1>Which job gets you <span class="together">debt-free</span> first?</h1>
     <p class="intro">You have a student loan and a few places you could work. Put them in and see where you'd be free of it soonest, after tax, rent and food.</p>
-    <p class="starter-note">The numbers below are examples, so change them to yours. Nothing you type is saved.</p>
+    <p class="buttons"><button type="button" id="quick-start">Not sure? Answer a few quick questions</button></p>
+    <p class="starter-note">The numbers below are examples, so change them to yours. We never keep what you type.</p>
 
     <div id="loans"></div>
     <p class="buttons"><button type="button" id="add-loan">Add another loan</button></p>
@@ -43,7 +46,7 @@
         <option value="f1_other">an F-1 student from another country</option>
         <option value="resident">a US citizen or resident</option>
       </select></label>
-    <label class="f1-only grow">My degree is
+    <label class="f1-only grow"><span>My degree is {{ term("STEM or not", "Science, tech, engineering or math. It can give you 3 years to work in the US after college, not 1.") }}</span>
       <select name="stem">
         <option value="yes">STEM (3 years of work)</option>
         <option value="no">not STEM (1 year of work)</option>
@@ -70,6 +73,7 @@
       </div>
       <figure>
         <figcaption id="chart-title"></figcaption>
+        <div id="chart-now"></div>
         <div id="chart"></div>
         <div class="leave">
           <label class="check"><input type="checkbox" name="leave" checked> What if I have to leave?</label>
@@ -86,7 +90,7 @@
     <section id="futures" class="band" aria-labelledby="futures-title">
       <h2 id="futures-title">Now play it out 1,000 times</h2>
       <p class="under">Real life won't go exactly to plan. So we try your plan 1,000 times, and only these change:</p>
-      <ul class="changes"><li>Visa lottery</li><li>Exchange rates</li><li>Your raises</li></ul>
+      <ul class="changes"><li>{{ term("Visa lottery", "More people want the H-1B work visa than can get it, so the US picks by lottery every year.") }}</li><li>{{ term("Exchange rates", "What your pay is worth in the loan's currency. It keeps moving.") }}</li><li>{{ term("Your raises", "Some years you get a bigger raise, some years a smaller one.") }}</li></ul>
       <div id="levels" class="row">
         <label hidden><span></span>
           <select name="level_0">
@@ -94,6 +98,7 @@
             <option value="2">level 2, qualified (31% a year)</option>
             <option value="3">level 3, experienced (46% a year)</option>
             <option value="4">level 4, top (61% a year)</option>
+            <option value="0">my employer won't sponsor me</option>
           </select></label>
         <label hidden><span></span>
           <select name="level_1">
@@ -101,6 +106,7 @@
             <option value="2">level 2, qualified (31% a year)</option>
             <option value="3">level 3, experienced (46% a year)</option>
             <option value="4">level 4, top (61% a year)</option>
+            <option value="0">my employer won't sponsor me</option>
           </select></label>
         <label hidden><span></span>
           <select name="level_2">
@@ -108,14 +114,15 @@
             <option value="2">level 2, qualified (31% a year)</option>
             <option value="3">level 3, experienced (46% a year)</option>
             <option value="4">level 4, top (61% a year)</option>
+            <option value="0">my employer won't sponsor me</option>
           </select></label>
       </div>
       <details id="levels-note">
-        <summary>What's this level?</summary>
-        <p class="hint">To keep working in the US after your student permit, you need an H-1B visa, and there's a lottery for it. Higher pay levels get picked more. Your level depends on your job title, area and pay. Ask the employer, or use the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
+        <summary>Which one do I pick?</summary>
+        <p class="hint">If it's your first job, start with level 1. To keep working in the US after your student permit, you need an H-1B visa, and there's a lottery for it. Higher pay levels get picked more. Your level depends on your job title, area and pay. Ask the employer, or use the <a href="https://flag.dol.gov/wage-data/wage-search">US government's wage search</a>.</p>
       </details>
       <div id="chances"></div>
-      <p class="hint left-out">This leaves out layoffs, and employers who won't sponsor you.</p>
+      <p class="hint left-out">This leaves out layoffs and visa applications that get refused.</p>
       <details>
         <summary>How sure is this?</summary>
         <p id="futures-note" class="hint"></p>
@@ -127,17 +134,15 @@
       <p class="under">Move these and watch the dates.</p>
       <ul id="live" aria-live="polite"></ul>
       <div class="sliders">
-        <label>Spare money I put on the loan <output></output>
+        <label><span>{{ term("Spare money", "What's left after bills and the loan payment. The rest goes to savings.") }} I put on the loan</span> <output></output>
           <input type="range" name="extra_pct" min="0" max="100" step="5" value="50" data-unit="%"></label>
         <label>I start work late by <output></output>
           <input type="range" name="late_months" min="0" max="12" step="1" value="0" data-unit=" months"></label>
-        <label>My loan's interest goes up by <output></output>
-          <input type="range" name="rate_up" min="0" max="4" step="0.5" value="0" data-unit="%" aria-describedby="rate-help">
-          <small id="rate-help">Fixed rate? Leave this at 0.</small></label>
-        <label>My salary is different by <output></output>
-          <input type="range" name="salary_pct" min="-30" max="30" step="5" value="0" data-unit="%" data-sign aria-describedby="salary-help">
-          <small id="salary-help">Not sure yet? Try 10% less.</small></label>
-        <label><span id="currency-label">The loan's currency gets weaker by</span> <output></output>
+        <label><span>My loan's {{ term("interest goes up", "Fixed rate? Leave this at 0.") }} by</span> <output></output>
+          <input type="range" name="rate_up" min="0" max="4" step="0.5" value="0" data-unit="%"></label>
+        <label><span>My salary is {{ term("different", "Not sure of your offer yet? Try 10% less.") }} by</span> <output></output>
+          <input type="range" name="salary_pct" min="-30" max="30" step="5" value="0" data-unit="%" data-sign></label>
+        <label><span><span id="currency-label">The loan's currency</span> {{ term("gets weaker", "Then pay you earn in another currency covers more of the loan.") }} by</span> <output></output>
           <input type="range" name="currency_pct" min="-20" max="20" step="2" value="0" data-unit="%" data-sign></label>
         <label>I want to be debt-free in <output></output>
           <input type="range" name="goal_years" min="1" max="15" step="1" value="5" data-unit=" years"></label>
@@ -162,8 +167,11 @@
 
     <section>
       <h2>Keep a copy</h2>
-      <p class="under">Nothing you type here is saved, so download it if you want it later.</p>
-      <p class="buttons"><button type="button" id="download">Download my plan (PDF)</button></p>
+      <p class="under">Save it in this browser and it'll be here next time. Only this browser has it, we don't.</p>
+      <p class="buttons keep"><button type="button" id="save">Save in this browser</button>
+        <button type="button" id="download">Download my plan (PDF)</button>
+        <button type="button" id="forget" class="remove" hidden>Delete the saved one</button></p>
+      <p id="save-note" class="hint" role="status"></p>
     </section>
   </div>
 
@@ -187,24 +195,34 @@
 </form>
 <footer><div class="wrap"><p>Made by Mahek Agarwal, who has to make this choice too. © 2026</p><p><a href="https://github.com/mahekag2525">More of my work on GitHub</a></p></div></footer>
 
+<div id="tip" role="tooltip" hidden></div>
+
+<dialog id="quick" aria-label="Quick questions">
+  <div class="quick-top">
+    <button type="button" id="quick-back" class="remove" hidden>Back</button>
+    <button type="button" id="quick-close" class="remove">Close</button>
+  </div>
+  <div class="quick-track"><i id="quick-bar"></i></div>
+  <form id="quick-form" novalidate autocomplete="off"><div id="quick-body"></div></form>
+</dialog>
+
 <template id="loan-template">
   <fieldset class="loan">
     <legend>My loan</legend>
     <div class="row">
-      <label class="grow">I'm borrowing in total
+      <label class="grow"><span>I'm borrowing {{ term("in total", "Everything you'll borrow for all of college. Leave out the interest, we add that.") }}</span>
         <span class="joined"><select data-loan="country" aria-label="Currency"></select><input data-loan="borrowed" type="number" inputmode="numeric" min="0" step="1000"></span></label>
-      <label>Interest a year <span class="percent"><input data-loan="rate_pct" type="number" inputmode="decimal" min="0" max="30" step="0.1"></span></label>
+      <label><span>{{ term("Interest", "What the bank charges you for the loan every year.") }} a year</span> <span class="percent"><input data-loan="rate_pct" type="number" inputmode="decimal" min="0" max="30" step="0.1"></span></label>
       <label class="finish">I finish college in
         <span class="joined"><select name="finish_month" aria-label="Month">{% for m in ["January","February","March","April","May","June","July","August","September","October","November","December"] %}<option value="{{ loop.index }}"{% if m == "May" %} selected{% endif %}>{{ m }}</option>{% endfor %}</select><input name="finish_year" aria-label="Year" type="number" inputmode="numeric" min="2025" max="2040" value="2029"></span></label>
     </div>
-    <p class="hint">Put in everything you'll borrow for all of college. Leave out the interest, we add that.</p>
     <details>
       <summary>More about this loan</summary>
       <div class="row">
         <label class="grow">While I study, interest
           <select data-loan="builds"><option value="yes">builds up (most banks)</option><option value="no">doesn't build up</option></select></label>
         <label>Years of college <input data-loan="study_years" type="number" inputmode="numeric" min="1" max="8" value="4"></label>
-        <label>Months before payments start <input data-loan="grace_months" type="number" inputmode="numeric" min="0" max="24" value="6"></label>
+        <label><span>Months before {{ term("payments start", "Banks call this the grace period.") }}</span> <input data-loan="grace_months" type="number" inputmode="numeric" min="0" max="24" value="6"></label>
         <label>Years to repay <input data-loan="repay_years" type="number" inputmode="numeric" min="1" max="30" value="10"></label>
       </div>
     </details>
@@ -224,7 +242,7 @@
         <label>Country <select data-job="country"></select></label>
         <label class="city">City <select data-job="city"></select></label>
         <label class="other" hidden>Which country? <input data-job="name" type="text" maxlength="40" placeholder="Japan"></label>
-        <label class="wide salary">Salary a year, before tax
+        <label class="wide salary"><span>Salary a year, {{ term("before tax", "The number in your offer letter. We take the tax off for you.") }}</span>
           <span class="money"><i></i><input data-job="salary" type="number" inputmode="numeric" min="1"></span></label>
         <label class="check wide"><input data-job="no_offer" type="checkbox"> I don't have an offer yet, show me the salary I'd need</label>
       </div>
@@ -242,20 +260,21 @@
         <label>1 US dollar buys <input data-job="per_usd" type="number" inputmode="decimal" min="0" step="any" value="150"></label>
       </div>
       <details>
-        <summary>Living costs: <b class="cost-total"></b> a month</summary>
+        <summary>Change rent, food or money sent home: <b class="cost-total"></b> a month</summary>
         <div class="fields three">
           <label>Rent <span class="money"><i></i><input data-cost="rent" type="number" inputmode="numeric" min="0"></span></label>
           <label>Food <span class="money"><i></i><input data-cost="food" type="number" inputmode="numeric" min="0"></span></label>
           <label>Transport <span class="money"><i></i><input data-cost="transport" type="number" inputmode="numeric" min="0"></span></label>
           <label>Health insurance <span class="money"><i></i><input data-cost="health" type="number" inputmode="numeric" min="0"></span></label>
           <label>Phone, fun, the rest <span class="money"><i></i><input data-cost="other" type="number" inputmode="numeric" min="0"></span></label>
+          <label>Money I send home <span class="money"><i></i><input data-cost="sent_home" type="number" inputmode="numeric" min="0" value="0"></span></label>
         </div>
         <p class="hint cost-source"></p>
       </details>
       <details>
-        <summary>Bonus, raises and moving</summary>
+        <summary>Add a bonus, raises or moving costs</summary>
         <div class="fields three">
-          <label>Signing bonus <span class="money"><i></i><input data-job="signing_bonus" type="number" inputmode="numeric" min="0" value="0"></span></label>
+          <label><span>{{ term("Signing bonus", "Extra money you get once, when you join.") }}</span> <span class="money"><i></i><input data-job="signing_bonus" type="number" inputmode="numeric" min="0" value="0"></span></label>
           <label>Bonus every year <span class="money"><i></i><input data-job="yearly_bonus" type="number" inputmode="numeric" min="0" value="0"></span></label>
           <label>Raise every year <span class="percent"><input data-job="raise_pct" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="3"></span></label>
           <label>Cost of moving there <span class="money"><i></i><input data-job="moving" type="number" inputmode="numeric" min="0" value="0"></span></label>
@@ -277,6 +296,7 @@
 
 <script type="application/json" id="places">{{ places|tojson }}</script>
 <script src="/app.js"></script>
+<script src="/quick.js"></script>
 {% if count_visits %}<script defer src="/_vercel/insights/script.js"></script>{% endif %}
 </body>
 </html>
