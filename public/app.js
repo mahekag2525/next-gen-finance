@@ -617,10 +617,18 @@ function showFutures(result, names) {
     dots.setAttribute("aria-label", `${Math.round(share * futures.count)} of ${futures.count} dots are filled in`);
     box.append(element("h3", "", names[i]), big, dots);
 
-    box.append(element("p", "", job.early && job.late
-      ? `8 times out of 10, it happens between ${after(job.early)} and ${after(job.late)}.`
-      : job.typical ? `It happens around ${after(job.typical)} in a normal future, but in a bad one it takes over 15 years.`
-      : "In most of them it takes over 15 years."));
+    // Good and bad are the 100th and 900th of the 1,000, so one very lucky future doesn't decide them.
+    const cases = element("dl", "cases");
+    for (const [name, months, meaning] of [
+      ["If it goes well", job.early, "1 in 10 are this fast"],
+      ["In the middle", job.typical, "half are faster, half are slower"],
+      ["If it goes badly", job.late, "1 in 10 are slower than this"],
+    ]) {
+      const date = element("dd", "", months ? after(months) : "over 15 years");
+      date.append(element("small", "", meaning));
+      cases.append(element("dt", "", name), date);
+    }
+    box.append(cases);
     if (job.visa) {
       const picked = Math.round(job.visa.picked * futures.count);
       box.append(element("p", "", `You're picked in the lottery in ${picked} of them, ${usually(job.visa.if_picked)}.`),
