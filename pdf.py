@@ -5,7 +5,8 @@ from fpdf import FPDF
 TEAL, MARIGOLD, BURGUNDY, GREY = (4, 51, 58), (245, 166, 20), (107, 16, 41), (90, 104, 108)
 BANDS = [MARIGOLD, BURGUNDY, (18, 104, 106)]
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-COST_NAMES = {"rent": "Rent", "food": "Food", "transport": "Transport", "health": "Health", "other": "Other"}
+COST_NAMES = {"rent": "Rent", "food": "Food", "transport": "Transport", "health": "Health", "other": "Other",
+              "sent_home": "Sent home"}
 
 
 def plain(text):

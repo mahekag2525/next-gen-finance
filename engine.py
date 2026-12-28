@@ -10,7 +10,7 @@ from taxes import taxes_for
 
 LONGEST = 30 * 12  # stop looking for a debt-free date after 30 years
 HAS_DIPS = {"IN", "IT"}  # countries where a small raise can leave you with less
-COSTS = ("rent", "food", "transport", "health", "other")
+COSTS = ("rent", "food", "transport", "health", "other", "sent_home")
 
 
 def convert(amount, from_place, to_place):
@@ -32,6 +32,10 @@ class Job:
     def __post_init__(self):
         self._saved = {}  # the same few years get asked for hundreds of times
 
+    def bills(self, working=True):
+        """What a month costs. Nobody sends money home while they're still looking for a job."""
+        return sum(cost for name, cost in self.costs.items() if working or name != "sent_home")
+
     def year(self, years_in, calendar_year):
         """An average month in one year of this job."""
         key = (years_in, calendar_year)
@@ -41,7 +45,7 @@ class Job:
                      in taxes_for(pay, self.place, year=calendar_year, **self.us_status)]
             take_home = pay / 12 - sum(amount for _, amount in taxes)
             self._saved[key] = {"gross": pay / 12, "taxes": taxes, "take_home": take_home,
-                                "left": take_home - sum(self.costs.values())}
+                                "left": take_home - self.bills()}
         return self._saved[key]
 
     def signing_bonus_after_tax(self, calendar_year):
@@ -147,7 +151,7 @@ def simulate(plan, loans, show, start, extra_pct=50, late_months=0, months=LONGE
 
     for month, (job, months_in) in enumerate(calendar):
         year = start[0] + (start[1] - 1 + month) // 12
-        money = -sum(job.costs.values()) if months_in is None else job.year(months_in // 12, year)["left"]
+        money = -job.bills(working=False) if months_in is None else job.year(months_in // 12, year)["left"]
         if months_in == 0:
             money += job.signing_bonus_after_tax(year) - job.moving
         money = convert(money, job.place, show)
