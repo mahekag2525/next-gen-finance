@@ -417,20 +417,24 @@ function showTickets(result) {
     $(".warn", box).hidden = !warnings.length;
 
     const facts = [["Left every month", money(job.month.left, show.symbol), "Your pay after tax, rent, food and the rest."]];
+    const more = [];
     if (has_debt) {
-      if (job.payment) facts.push(["Loan payment", money(job.payment, show.symbol), "What the bank wants every month."]);
-      if (job.date) facts.push(["Interest in total", money(job.interest, show.symbol), "What the loan costs you on top of what you borrowed."]);
-      facts.push([`Salary to be free in ${goal_years} year${goal_years > 1 ? "s" : ""}`,
+      if (job.payment) more.push(["Loan payment", money(job.payment, show.symbol), "What the bank wants every month."]);
+      if (job.date) more.push(["Interest in total", money(job.interest, show.symbol), "What the loan costs you on top of what you borrowed."]);
+      more.push([`Salary to be free in ${goal_years} year${goal_years > 1 ? "s" : ""}`,
                   job.needed ? money(job.needed, job.symbol) : "None is enough", "The lowest salary that pays off the loan by then."]);
     }
     const chance = result.futures?.jobs[i].by_year[goal_years - 1];
     if (chance !== undefined) facts.push([`Free within ${goal_years} year${goal_years > 1 ? "s" : ""}`, percent(chance), `How often it worked out in 1,000 tries. ${leftOut(result, i, true)}`]);
-    if (job.visa_until) facts.push(["Work permit ends about", monthYear(job.visa_until), "This is OPT, the time a student visa gives you to work after college."]);
-    $("dl", box).replaceChildren(...facts.flatMap(([name, value, tip]) => {
-      const title = element("dt");
-      title.append(term(name, tip));
-      return [title, element("dd", "", value)];
-    }));
+    if (job.visa_until) more.push(["Work permit ends about", monthYear(job.visa_until), "This is OPT, the time a student visa gives you to work after college."]);
+    for (const [list, rows] of [[".main-facts", facts], [".more-facts", more]]) {
+      $(list, box).replaceChildren(...rows.flatMap(([name, value, tip]) => {
+        const title = element("dt");
+        title.append(term(name, tip));
+        return [title, element("dd", "", value)];
+      }));
+    }
+    $(".more-facts", box).closest("details").hidden = !more.length;
     showBarcode($(".barcode", box), job.month);
   });
 }
@@ -640,7 +644,7 @@ function showChart(result, names) {
   const small = width < 640;
   const height = small ? 300 : 380;
   const edge = { left: small ? 74 : 84, right: small ? 12 : 170, top: 20, bottom: 34 };
-  $("#chart-title").textContent = has_debt ? "What you have minus what you owe. The circle is when you're debt-free." : "What you've saved";
+  $("#chart-title").textContent = has_debt ? "When each job gets you out of debt" : "How much each job lets you save";
 
   const lines = [
     ...(leave ? [{ key: "leaving", label: isSwitch(leave.from, leave.to) ? "If you switch" : "If you leave", name: `${names[leave.from]}, then ${names[leave.to]}`, ...leave }] : []),
@@ -655,6 +659,15 @@ function showChart(result, names) {
 
   const chart = svg("svg", { viewBox: `0 0 ${width} ${height}`, tabindex: 0, role: "slider", "aria-label": "Pick a year to see where each job leaves you",
     "aria-valuemin": 0, "aria-valuemax": 10 });
+  // Above the line you have savings, below it you're in debt. Say so on the chart itself.
+  if (low < 0) {
+    chart.append(svg("rect", { x: edge.left, y: y(0), width: x(10) - edge.left, height: y(low) - y(0), class: "debt-zone" }));
+    // Put it on the side where the lines are further away.
+    const lowest = (from, to) => Math.min(...lines.flatMap((line) => line.worth.slice(from, to)));
+    const spot = lowest(0, 3) > lowest(8, 11) ? { x: edge.left + 10 } : { x: x(10) - 8, "text-anchor": "end" };
+    if (y(low) - y(0) > 24) chart.append(svg("text", { ...spot, y: y(low) - 9, class: "zone" }, "In debt"));
+    chart.append(svg("text", { x: edge.left + 10, y: edge.top + 18, class: "zone" }, "Savings"));
+  }
   for (let amount = low; amount <= high + step / 2; amount += step) {
     const isZero = Math.abs(amount) < step / 2;
     chart.append(svg("line", { x1: edge.left, x2: x(10), y1: y(amount), y2: y(amount), class: isZero ? "zero" : "grid" }));
