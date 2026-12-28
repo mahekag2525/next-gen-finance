@@ -155,3 +155,11 @@ def test_salary_needed_does_not_skip_past_a_dip(monkeypatch):
     assert engine.salary_needed(trial, loans, USD, START, 60) == lowest == 5_080_000
     monkeypatch.setattr(engine, "HAS_DIPS", set())
     assert engine.salary_needed(trial, loans, USD, START, 60) == 5_250_000  # the old, wrong answer
+
+
+def test_you_only_send_money_home_once_you_have_a_job():
+    sender = job(4_000, costs=1_000)
+    sender.costs["sent_home"] = 500
+    assert sender.year(0, 2029)["left"] == pytest.approx(2_500)
+    waiting = engine.simulate([(sender, None)], [], sender.place, (2029, 5), late_months=12)
+    assert waiting["worth"][1] == pytest.approx(-12_000)

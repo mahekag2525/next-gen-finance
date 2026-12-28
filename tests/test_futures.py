@@ -42,6 +42,7 @@ def world(*jobs, **options):
 ])
 def test_without_luck_it_matches_the_normal_calculator(chicago, bengaluru, loans, late_months):
     """Two separate pieces of code have to agree, so a mistake in one of them shows up here."""
+    chicago.costs["sent_home"], bengaluru.costs["sent_home"] = 200, 5_000
     calm = world(chicago, bengaluru, luck=False, count=3, months=360)
     for plan, home in [([(chicago, None)], None), ([(bengaluru, None)], None),
                        ([(chicago, 36 - late_months), (bengaluru, None)], bengaluru)]:

@@ -130,7 +130,7 @@ def read_plan(conn, data):
         goal_years=whole(data, "goal_years", "Your goal", 1, 15),
         late_months=late_months,
         leave=read_leave(data.get("leave"), len(jobs)),
-        wage_levels=[whole(job, "wage_level", f"The pay level for job {letter}", 1, 4, 1)
+        wage_levels=[whole(job, "wage_level", f"The pay level for job {letter}", 0, 4, 1)
                      for letter, job in zip("ABC", jobs_in)],
         opt_months=12 if data.get("stem") is False else 36,  # OPT, plus two years with a STEM degree
         loan_places=[db.get_country(conn, str(loan["country"])) for loan in loans_in],
@@ -174,7 +174,8 @@ def read_job(conn, data, letter, us_status, with_change):
         signing_bonus=0 if no_offer else number(data, "signing_bonus", f"Signing bonus {where}", 0, top),
         raise_pct=number(data, "raise_pct", f"Yearly raise {where}", 0, 20),
         moving=number(data, "moving", f"Moving cost {where}", 0, top),
-        costs={name: number(costs_in, name, f"{name.capitalize()} {where}", 0, top) for name in COSTS},
+        costs={name: number(costs_in, name, f"{name.capitalize().replace('_', ' ')} {where}", 0, top,
+                             0 if name == "sent_home" else None) for name in COSTS},
         us_status=us_status if place["country"] == "US" else {},
     )
 

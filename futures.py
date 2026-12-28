@@ -17,7 +17,8 @@ RAISE_SWING = 2  # raises land within about 2 points of what you typed, two time
 # The chance of being picked in one year's lottery, by the job's wage level. These are what the
 # government expected when it made the rule (90 FR 60864), not real results. Being picked only means
 # your employer can apply. We assume they do and that it's approved.
-H1B_ODDS = {1: 0.1529, 2: 0.3058, 3: 0.4587, 4: 0.6116}
+# 0 is for an employer who won't sponsor you, so you're never picked.
+H1B_ODDS = {0: 0, 1: 0.1529, 2: 0.3058, 3: 0.4587, 4: 0.6116}
 
 
 class World:
@@ -54,7 +55,6 @@ class Pay:
 
     def __init__(self, job, world):
         self.job, self.curves = job, {}
-        self.bills = sum(job.costs.values())
         growth = 1 + np.maximum(job.raise_pct + world.raise_luck, 0) / 100
         growth[0] = 1  # no raise in your first year
         self.pay = (job.salary + job.yearly_bonus) * np.cumprod(growth, axis=0)
@@ -70,7 +70,7 @@ class Pay:
                 salary - sum(tax for _, tax in taxes_for(salary, self.job.place, year=calendar_year,
                                                          **self.job.us_status))
                 for salary in self.salaries]
-        return np.interp(self.pay[year_in], self.salaries, self.curves[key]) / 12 - self.bills
+        return np.interp(self.pay[year_in], self.salaries, self.curves[key]) / 12 - self.job.bills()
 
 
 def play(job, loans, show, start, world, extra_pct=50, late_months=0, home=None, stays=None,
@@ -94,7 +94,7 @@ def play(job, loans, show, start, world, extra_pct=50, late_months=0, home=None,
         """What one month brings in, in the currency we show."""
         year = start[0] + (start[1] - 1 + month) // 12
         if months_in < 0:
-            return in_show(np.full(world.count, -pay.bills), pay.job.place, month)
+            return in_show(np.full(world.count, -pay.job.bills(working=False)), pay.job.place, month)
         money = pay.left(months_in // 12, year)
         if months_in == 0:
             money = money + pay.job.signing_bonus_after_tax(year) - pay.job.moving

@@ -153,10 +153,10 @@ def test_futures(client, body):
 
 def test_better_pay_level_means_better_chances(client, body):
     chances = []
-    for level in (1, 2, 3, 4):
+    for level in (0, 1, 2, 3, 4):  # 0 means your employer won't sponsor you
         body["jobs"][0]["wage_level"] = level
         chances.append(result(client, body)["futures"]["jobs"][0]["visa"]["picked"])
-    assert chances == sorted(chances) and chances[0] < chances[-1]
+    assert chances == sorted(chances) and chances[0] == 0 < chances[1] < chances[-1]
 
 
 def test_no_visa_part_for_residents_or_without_a_job_abroad(client, body):

@@ -10,7 +10,7 @@ So I built something that does. You put in your loan and up to 3 jobs, in any co
 
 ![Next Gen Finance](demo.gif)
 
-> The numbers on the page at the start are just examples. Nothing you type is saved.
+> The numbers on the page at the start are just examples. I never keep what you type. You can save it in your own browser if you want.
 
 ## Why I made this
 
@@ -37,12 +37,14 @@ And the thing that helps the most isn't a better visa level. It's a roommate. Th
 - Works out your taxes in 12 countries: the US, India, UK, Canada (Ontario), Germany, France, Netherlands, Ireland, Spain, Italy, Singapore and the UAE. For anywhere else, you copy the pay before and after tax from a payslip.
 - Handles up to 3 loans, and the interest that builds up while you're still studying
 - Tells you why one job wins, and what the other one would have to pay to be just as fast
+- New to this? Quick questions, one at a time, fill in the page for you. [Try it](https://next-gen-finance-teal.vercel.app/#quick)
 - No offer yet? It finds the salary you'd need.
 - Lets you test things, like having to leave after 3 years, starting work late, or the rupee getting weaker
 - Knows the F-1 rules: 1 or 3 years of OPT, and no Social Security or Medicare tax for your first 5 calendar years
 - Changes your rent if you live alone, with a roommate or with family, and warns you if the pay won't cover your bills
 - Lets you rate family, career and daily life too, because money isn't everything
-- Gives you a PDF to keep
+- Counts money you send home every month
+- Saves your plan in your own browser, or gives you a PDF to keep
 
 ## How it works
 
@@ -101,7 +103,7 @@ With 1,000 futures, the number can be off by about 3 points just by luck. 100,00
 - **Why SQL files and not a database server?** The data is small and only I change it. It loads into memory, and every change shows up in git.
 - **Why do you get the same answer every time?** The 1,000 futures start from a fixed seed. So if the number changes, it's because you changed something, not because of luck.
 - **What if 100,000 people used it?** Nothing is saved between requests, so I could run more copies of it side by side. The futures are the slow part, so I'd save the answers for plans people ask for a lot.
-- **Why save nothing?** People type in their debt and their salary. If I don't keep it, I can't leak it.
+- **Why save nothing?** People type in their debt and their salary. If I don't keep it, I can't leak it. The save button only keeps it in your own browser.
 
 ## Run it
 
@@ -126,7 +128,7 @@ Every source is in [DATA.md](DATA.md), with the year it's for and whether it's o
 
 ## What it can't tell you
 
-I don't have a neat promise here. You pick the lottery level yourself, so if that's wrong, the chance is wrong too. Getting picked in the lottery isn't a visa. Your employer still has to apply and get approved, and this assumes they do. It doesn't know if you'll lose your job. Both of those make the real chances lower.
+I don't have a neat promise here. You pick the lottery level yourself, so if that's wrong, the chance is wrong too. Getting picked in the lottery isn't a visa. Your employer still has to apply and get approved. You can say yours won't sponsor you, but if they do, this assumes it gets approved. It doesn't know if you'll lose your job. Both of those make the real chances lower.
 
 It also leaves out stock, retirement matching and tax refunds. Taxes and prices stay the same every year, and in real life they won't. If you run short of money, it doesn't charge you interest for borrowing to cover it. And some US states are missing, because I couldn't check their rules.
 

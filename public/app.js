@@ -5,7 +5,7 @@ const form = $("#form");
 const field = form.elements;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const COSTS = { rent: "Rent", food: "Food", transport: "Transport", health: "Health insurance", other: "Phone, fun, the rest" };
+const COSTS = { rent: "Rent", food: "Food", transport: "Transport", health: "Health insurance", other: "Phone, fun, the rest", sent_home: "Sent home" };
 const THINGS = { family: "Family and friends", career: "Career growth", lifestyle: "Daily life" };
 const COLORS = ["#e39700", "#8c1737", "#1b8a88"];
 // What the page shows before anyone types
@@ -25,6 +25,15 @@ function element(tag, className, text) {
 function option(value, text) {
   const node = element("option", "", text);
   node.value = value;
+  return node;
+}
+
+// A word that explains itself when you hover, tap or tab to it
+function term(text, tip) {
+  const node = element("span", "term", text);
+  node.dataset.tip = tip;
+  node.tabIndex = 0;
+  node.setAttribute("role", "button");
   return node;
 }
 
@@ -152,6 +161,7 @@ function countryChanged(box, cityId) {
   // Start from numbers in the new currency, so the boxes never hold another country's money.
   jobInput(box, "salary").value = country ? country.typical : 4000000;
   for (const name of ["signing_bonus", "yearly_bonus", "moving"]) jobInput(box, name).value = 0;
+  $("[data-cost=sent_home]", box).value = 0;
   cityChanged(box);
 }
 
@@ -166,7 +176,9 @@ function setRent(box) {
 
 function cityChanged(box) {
   const city = cityOf(box);
-  for (const name of Object.keys(COSTS)) $(`[data-cost=${name}]`, box).value = city?.[name] ?? "";
+  for (const name of Object.keys(COSTS)) {
+    if (name !== "sent_home") $(`[data-cost=${name}]`, box).value = city?.[name] ?? "";
+  }
   if (!$("[data-live]:checked", box)) $("[data-live]", box).checked = true;
   setRent(box);
   $(".cost-source", box).textContent = !city ? "Put in what a month there would cost you."
@@ -264,7 +276,7 @@ function refresh() {
   for (const node of $$(".f1-only")) node.hidden = field.visa.value === "resident";
   $("#late-note").hidden = !(us && field.visa.value !== "resident" && Number(field.late_months.value) >= 3);
   const currency = $("[data-loan=country]").selectedOptions[0].textContent;
-  $("#currency-label").textContent = `The ${currency} gets weaker by`;
+  $("#currency-label").textContent = `The ${currency}`;
 
   for (const output of $$("output")) {
     const input = output.parentElement.querySelector("input");
@@ -382,17 +394,21 @@ function showTickets(result) {
     $(".warn", box).replaceChildren(...warnings.map((text) => element("span", "", text)));
     $(".warn", box).hidden = !warnings.length;
 
-    const facts = [["Left every month", money(job.month.left, show.symbol)]];
+    const facts = [["Left every month", money(job.month.left, show.symbol), "Your pay after tax, rent, food and the rest."]];
     if (has_debt) {
-      if (job.payment) facts.push(["Loan payment", money(job.payment, show.symbol)]);
-      if (job.date) facts.push(["Interest in total", money(job.interest, show.symbol)]);
+      if (job.payment) facts.push(["Loan payment", money(job.payment, show.symbol), "What the bank wants every month."]);
+      if (job.date) facts.push(["Interest in total", money(job.interest, show.symbol), "What the loan costs you on top of what you borrowed."]);
       facts.push([`Salary to be free in ${goal_years} year${goal_years > 1 ? "s" : ""}`,
-                  job.needed ? money(job.needed, job.symbol) : "None is enough"]);
+                  job.needed ? money(job.needed, job.symbol) : "None is enough", "The lowest salary that pays off the loan by then."]);
     }
     const chance = result.futures?.jobs[i].by_year[goal_years - 1];
-    if (chance !== undefined) facts.push([`Chance of ${goal_years} year${goal_years > 1 ? "s" : ""} or less`, percent(chance)]);
-    if (job.visa_until) facts.push(["Work permit ends about", monthYear(job.visa_until)]);
-    $("dl", box).replaceChildren(...facts.flatMap(([name, value]) => [element("dt", "", name), element("dd", "", value)]));
+    if (chance !== undefined) facts.push([`Chance of ${goal_years} year${goal_years > 1 ? "s" : ""} or less`, percent(chance), "How often it worked when we played it out 1,000 times."]);
+    if (job.visa_until) facts.push(["Work permit ends about", monthYear(job.visa_until), "This is OPT, the time a student visa gives you to work after college."]);
+    $("dl", box).replaceChildren(...facts.flatMap(([name, value, tip]) => {
+      const title = element("dt");
+      title.append(term(name, tip));
+      return [title, element("dd", "", value)];
+    }));
     showBarcode($(".barcode", box), job.month);
   });
 }
@@ -458,7 +474,7 @@ function showWhy(result, names) {
   const rank = (job) => (has_debt ? job.debt_free ?? Infinity : -job.worth[5]);
   const next = jobs.map((_, i) => i).filter((i) => i !== best).sort((a, b) => rank(jobs[a]) - rank(jobs[b]))[0];
   const [a, b] = [jobs[best].month, jobs[next].month];
-  const living = (month) => Object.values(month.costs).reduce((sum, cost) => sum + cost, 0);
+  const living = ({ costs }) => Object.values(costs).reduce((sum, cost) => sum + cost, 0) - costs.sent_home;
   const cash = (amount) => money(Math.abs(amount), show.symbol);
   const more = (amount) => `${cash(amount)} ${amount >= 0 ? "more" : "less"}`;
 
@@ -469,6 +485,11 @@ function showWhy(result, names) {
     `In your first year, ${names[best]} leaves you ${more(left)} a month than ${names[next]}, after tax and bills.`,
     `The pay is ${more(pay)} a month. You also pay ${more(tax)} in tax and ${more(living(a) - living(b))} to live there.`,
   ];
+  if (a.costs.sent_home || b.costs.sent_home) {
+    const sent = [[a, best], [b, next]].filter(([month]) => month.costs.sent_home)
+      .map(([month, i]) => `${cash(month.costs.sent_home)} a month from ${names[i]}`);
+    lines.push(`You'd also send home ${sent.join(" and ")}.`);
+  }
   if (left <= 0) lines.push("It still wins because of the rest: bonuses, raises, moving costs, and how taxes change later.");
   if (has_debt) {
     const { match, symbol, salary } = jobs[next];
@@ -510,6 +531,49 @@ function niceStep(range) {
   return size * [1, 2, 5, 10].find((n) => n * size >= rough);
 }
 
+let chartYear = 5; // the year they're looking at on the chart
+
+// Slide across the chart, or use the arrow keys, and it tells you where each job leaves you that year.
+function followYear(chart, lines, { x, y, top, bottom, width, start, show, has_debt }) {
+  const guide = svg("line", { y1: top, y2: bottom, class: "guide" });
+  const dots = lines.map((line) => svg("circle", { r: 5, class: `now ${line.key}` }));
+  chart.append(guide, ...dots);
+  const goTo = (year) => {
+    chartYear = Math.min(Math.max(year, 0), 10);
+    guide.setAttribute("x1", x(chartYear));
+    guide.setAttribute("x2", x(chartYear));
+    const words = lines.map((line, i) => {
+      const worth = line.worth[chartYear];
+      dots[i].setAttribute("cx", x(chartYear));
+      dots[i].setAttribute("cy", y(worth));
+      const size = shortMoney(Math.abs(worth), show.symbol);
+      return has_debt ? `${size} ${worth < 0 ? "in debt" : "saved"}` : `${worth < 0 ? "-" : ""}${size}`;
+    });
+    $("#chart-now").replaceChildren(element("b", "", start + chartYear), ...lines.map((line, i) => {
+      const item = element("span", line.key === "leaving" ? "" : "dot", line.key === "leaving" ? "If you leave: " : `${line.name}: `);
+      if (line.key !== "leaving") item.style.setProperty("--key", COLORS[line.key.at(-1)]);
+      item.append(element("strong", "", words[i]));
+      return item;
+    }));
+    chart.setAttribute("aria-valuenow", chartYear);
+    chart.setAttribute("aria-valuetext", `${start + chartYear}. ${lines.map((line, i) => `${line.name}: ${words[i]}`).join(". ")}`);
+  };
+  const follow = (event) => {
+    const box = chart.getBoundingClientRect();
+    const at = ((event.clientX - box.left) / box.width) * width;
+    goTo(Math.round(((at - x(0)) / (x(10) - x(0))) * 10));
+  };
+  chart.addEventListener("pointermove", follow);
+  chart.addEventListener("pointerdown", follow);
+  chart.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    goTo(chartYear + step);
+  });
+  goTo(chartYear);
+}
+
 function showChart(result, names) {
   const { jobs, leave, show, has_debt } = result;
   const box = $("#chart");
@@ -530,7 +594,8 @@ function showChart(result, names) {
   const x = (year) => edge.left + (year / 10) * (width - edge.left - edge.right);
   const y = (amount) => edge.top + ((high - amount) / (high - low)) * (height - edge.top - edge.bottom);
 
-  const chart = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "A line for each job over 10 years. The table below has the numbers." });
+  const chart = svg("svg", { viewBox: `0 0 ${width} ${height}`, tabindex: 0, role: "slider", "aria-label": "Pick a year to see where each job leaves you",
+    "aria-valuemin": 0, "aria-valuemax": 10 });
   for (let amount = low; amount <= high + step / 2; amount += step) {
     const isZero = Math.abs(amount) < step / 2;
     chart.append(svg("line", { x1: edge.left, x2: x(10), y1: y(amount), y2: y(amount), class: isZero ? "zero" : "grid" }));
@@ -542,13 +607,21 @@ function showChart(result, names) {
   for (const line of lines) {
     chart.append(svg("polyline", { points: line.worth.map((v, i) => `${x(i)},${y(v)}`).join(" "), class: `path ${line.key}` }));
   }
+  const dates = [];
   for (const line of lines) {
     const years = line.debt_free / 12;
     if (!has_debt || !line.debt_free || years > 10) continue;
     const before = Math.min(Math.floor(years), 9);
     const value = line.worth[before] + (line.worth[before + 1] - line.worth[before]) * (years - before);
+    // The date goes next to its circle, unless it would sit on top of another one.
+    const spot = { x: x(years), y: y(value) - 16 };
+    if (line.date && line.key !== "leaving" && !dates.some((d) => Math.abs(d.x - spot.x) < 80 && Math.abs(d.y - spot.y) < 20)) {
+      dates.push(spot);
+      chart.append(svg("text", { ...spot, "text-anchor": "end", class: "when" }, monthYear(line.date)));
+    }
     chart.append(svg("circle", { cx: x(years), cy: y(value), r: 7, class: line.key === "leaving" ? "" : line.key, ...(line.key === "leaving" && { stroke: "currentColor" }) }));
   }
+  followYear(chart, lines, { x, y, top: edge.top, bottom: height - edge.bottom, width, start: result.start[0], show, has_debt });
   const parts = [chart];
   if (small) {
     const legend = element("ul", "legend");
@@ -593,6 +666,25 @@ function drawDots(canvas, share, count) {
   }
 }
 
+// The dots light up one by one the first time you scroll to them.
+let dotsSeen = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function drawChances(lit) {
+  const { futures, goal_years } = lastResult;
+  $$("#chances canvas").forEach((canvas, i) => drawDots(canvas, futures.jobs[i].by_year[goal_years - 1] * lit, futures.count));
+}
+
+new IntersectionObserver(([entry]) => {
+  if (dotsSeen || !entry.isIntersecting || !lastResult?.futures) return;
+  dotsSeen = true;
+  const began = performance.now();
+  requestAnimationFrame(function light(now) {
+    const lit = Math.min(Math.max((now - began) / 1400, 0), 1);
+    if (lastResult.futures) drawChances(lit);
+    if (lit < 1) requestAnimationFrame(light);
+  });
+}, { rootMargin: "0px 0px -25% 0px" }).observe($("#chances"));
+
 function showFutures(result, names) {
   const { futures, start, goal_years } = result;
   $("#futures").hidden = !futures;
@@ -631,12 +723,12 @@ function showFutures(result, names) {
     box.append(cases);
     if (job.visa) {
       const picked = Math.round(job.visa.picked * futures.count);
-      box.append(element("p", "", `Picked in the lottery (${picked}): ${usually(job.visa.if_picked)}`),
-        element("p", "", `Not picked, move to ${names[home]} (${futures.count - picked}): ${usually(job.visa.if_not)}`));
+      if (picked) box.append(element("p", "", `Picked in the lottery (${picked}): ${usually(job.visa.if_picked)}`));
+      box.append(element("p", "", `${picked ? "Not picked" : "No visa"}, move to ${names[home]} (${futures.count - picked}): ${usually(job.visa.if_not)}`));
     }
     return box;
   }));
-  $$("#chances canvas").forEach((canvas, i) => drawDots(canvas, futures.jobs[i].by_year[goal_years - 1], futures.count));
+  drawChances(dotsSeen ? 1 : 0);
 
   const notes = ["We only play it 1,000 times, so every chance here can be off by about 3 points, and by more if our guesses are off."];
   if (result.jobs.some((job) => job.visa_until)) {
@@ -698,7 +790,7 @@ function showBars(months, show, names) {
   }));
   const longest = Math.max(...rows.map((row) => sum(Object.values(row))));
   const legend = element("ul", "legend");
-  for (const [text, color] of [["Tax", "#8c1737"], ["Living costs", "var(--teal)"], ["Left for the loan and you", "var(--marigold)"]]) {
+  for (const [text, color] of [["Tax", "#8c1737"], [months.some((m) => m.costs.sent_home) ? "Living costs and money sent home" : "Living costs", "var(--teal)"], ["Left for the loan and you", "var(--marigold)"]]) {
     const item = element("li", "", text);
     item.style.setProperty("--key", color);
     legend.append(item);
@@ -731,7 +823,8 @@ function showMonths(result, names) {
     row("Pay", (m) => m.gross, "strong"),
     row("Tax", (m) => m.take_home - m.gross),
     ...(taxNames.length > 1 ? taxNames.map((name) => row(name, (m) => -taxOf(m, name), "minor")) : []),
-    ...Object.entries(COSTS).map(([key, name]) => row(name, (m) => -m.costs[key])),
+    ...Object.entries(COSTS).filter(([key]) => key !== "sent_home" || months.some((m) => m.costs.sent_home))
+      .map(([key, name]) => row(name, (m) => -m.costs[key])),
     row("Left for the loan and you", (m) => m.left, "strong"),
   );
   $("#months").replaceChildren(tableHead(["Each month", ...names], true), body);
@@ -830,7 +923,7 @@ form.addEventListener("input", (event) => {
   updateSoon();
 });
 form.addEventListener("click", (event) => {
-  if (!event.target.matches(".remove")) return;
+  if (!event.target.matches(".ticket .remove, .loan .remove")) return;
   const ticket = event.target.closest(".ticket");
   if (ticket) forgetJob($$(".ticket").indexOf(ticket));
   event.target.closest(".ticket, .loan").remove();
@@ -857,6 +950,106 @@ $("#download").addEventListener("click", async () => {
     showError("The download didn't work. Check your internet and try again.");
   }
 });
+// Saving a plan. It stays in this browser and never goes to the server.
+
+const SAVED = "my-plan";
+
+// Every box and what it's called. Loans and tickets repeat, so those get a number too.
+function everyBox() {
+  const seen = {};
+  return $$("input, select", form).filter((input) => !input.closest("#summary")).map((input) => {
+    const kind = ["loan", "job", "cost", "live"].find((name) => name in input.dataset);
+    const name = kind ? `${kind} ${input.dataset[kind]}` : input.name;
+    seen[name] = (seen[name] ?? 0) + 1;
+    return [`${name} ${seen[name]}`, input];
+  });
+}
+
+const usesTick = (input) => ["checkbox", "radio"].includes(input.type);
+
+function savePlan() {
+  const answers = everyBox().map(([name, input]) => [name, usesTick(input) ? input.checked : input.value]);
+  localStorage.setItem(SAVED, JSON.stringify({
+    loans: $$(".loan").length,
+    jobs: $$(".ticket").map((box) => ({ country: jobInput(box, "country").value, city: jobInput(box, "city").value })),
+    picked, answers: Object.fromEntries(answers),
+  }));
+}
+
+function openPlan({ loans, jobs, picked: currency, answers }) {
+  $("#loans").replaceChildren();
+  $("#tickets").replaceChildren();
+  for (let i = 0; i < loans; i++) addLoan();
+  jobs.forEach(addJob); // fills in the cities, so the answers below have something to pick from
+  for (const [name, input] of everyBox()) {
+    if (!(name in answers)) continue; // a box I added after they saved
+    if (usesTick(input)) input.checked = answers[name];
+    else input.value = answers[name];
+  }
+  picked = currency;
+}
+
+function openSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVED));
+    if (!saved) return false;
+    openPlan(saved);
+    return true;
+  } catch (error) { // blocked, or not something we can read
+    console.warn(error);
+    return false;
+  }
+}
+
+$("#save").addEventListener("click", () => {
+  try {
+    savePlan();
+    $("#save-note").textContent = "Saved.";
+    $("#forget").hidden = false;
+  } catch {
+    $("#save-note").textContent = "This browser won't let us save. Download the PDF instead.";
+  }
+});
+$("#forget").addEventListener("click", () => {
+  localStorage.removeItem(SAVED);
+  $("#save-note").textContent = "Deleted.";
+  $("#forget").hidden = true;
+  $("#save").focus();
+});
+
+// The little explanations
+
+const tip = $("#tip");
+
+function showTip(word) {
+  tip.textContent = word.dataset.tip;
+  tip.hidden = false;
+  word.setAttribute("aria-describedby", "tip");
+  const at = word.getBoundingClientRect();
+  const left = Math.min(at.left, document.documentElement.clientWidth - tip.offsetWidth - 12);
+  const above = at.top - tip.offsetHeight - 10;
+  tip.style.left = `${Math.max(left, 12)}px`;
+  tip.style.top = `${above > 8 ? above : at.bottom + 10}px`;
+}
+
+function hideTip() {
+  tip.hidden = true;
+  $("[aria-describedby=tip]")?.removeAttribute("aria-describedby");
+}
+
+const termAt = (event) => event.target.closest?.("[data-tip]");
+for (const name of ["mouseover", "focusin", "click"]) {
+  document.addEventListener(name, (event) => {
+    const word = termAt(event);
+    if (name === "click" && word) event.preventDefault(); // most of these sit in a label, which would jump to its box
+    if (word) showTip(word);
+    else if (name === "click") hideTip();
+  });
+}
+for (const name of ["mouseout", "focusout"]) document.addEventListener(name, (event) => { if (termAt(event)) hideTip(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTip(); });
+addEventListener("scroll", hideTip, { passive: true });
+
 // Hide the phone bar once you can see the answer yourself.
 new IntersectionObserver(([entry]) => {
   $("#peek").hidden = entry.isIntersecting || entry.boundingClientRect.top < 0;
@@ -868,7 +1061,14 @@ addEventListener("resize", () => {
   lastWidth = innerWidth;
 });
 
-addLoan(START_LOAN);
-START_JOBS.forEach(addJob);
+if (openSaved()) {
+  $("#forget").hidden = false;
+  $(".starter-note").textContent = "These are the numbers you saved in this browser.";
+} else {
+  $("#loans").replaceChildren();
+  $("#tickets").replaceChildren();
+  addLoan(START_LOAN);
+  START_JOBS.forEach(addJob);
+}
 refresh();
 update();
